@@ -1,9 +1,13 @@
-"""Entraîne et compare les modèles de prédiction de pannes sur données simulées (§ 5.2).
+"""Entraîne et compare les modèles de prédiction de pannes (§ 5.2, protocole).
 
 Exemple : uv run python scripts/train_predictor.py --models lightgbm gru tcn lstm --epochs 15
 
 Le jeu de données est simulé une fois (graines 1 à 5 : apprentissage 1 à 3, validation 4,
 test 5) puis mis en cache dans data/processed. Les métriques vont dans reports/metrics.
+
+Chaque modèle est entraîné sur plusieurs graines (``--seeds``) : les métriques publiées en
+sont la moyenne, et la dispersion d'un entraînement à l'autre est conservée à part
+(``dispersion``), ce qui remplace l'exécution unique par une moyenne accompagnée de son écart.
 """
 
 from __future__ import annotations
@@ -11,6 +15,8 @@ from __future__ import annotations
 import argparse
 import json
 import time
+
+import numpy as np
 
 from spareparts import tracking
 from spareparts.config import ROOT
@@ -23,12 +29,64 @@ from spareparts.predict.training import (
 )
 
 
+def merge_metrics(metrics_list: list[dict]) -> dict:
+    """Moyenne des métriques d'une même famille sur plusieurs graines.
+
+    Les scalaires à virgule (rappel, F1, PR-AUC, Brier, ECE, seuil) et les structures
+    imbriquées le sont récursivement ; les effectifs, les courbes de calibration et les
+    libellés sont repris de la première graine, faute de sens à en faire une moyenne.
+    """
+    first = metrics_list[0]
+    out: dict = {}
+    for key, value in first.items():
+        if isinstance(value, dict):
+            out[key] = merge_metrics([m[key] for m in metrics_list])
+        elif isinstance(value, float):
+            out[key] = float(np.mean([m[key] for m in metrics_list]))
+        else:
+            out[key] = value
+    return out
+
+
+def dispersion(metrics_list: list[dict], keys: tuple[str, ...]) -> dict:
+    """Écart-type d'un entraînement à l'autre des indicateurs publiés.
+
+    Vide lorsqu'une seule graine a été jouée : la variabilité n'est alors pas mesurable.
+    """
+    if len(metrics_list) < 2:
+        return {}
+    out: dict = {}
+    for key in keys:
+        path = key.split(".")
+        values = []
+        for metrics in metrics_list:
+            value = metrics
+            for step in path:
+                value = value[step]
+            values.append(float(value))
+        node = out
+        for step in path[:-1]:
+            node = node.setdefault(step, {})
+        node[path[-1]] = float(np.std(values, ddof=1))
+    return out
+
+
+DISPERSION_KEYS = ("rappel", "f1", "pr_auc", "a_7_jours.f1", "a_7_jours.pr_auc")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", default="s1_nominal")
     parser.add_argument("--models", nargs="+", default=["lightgbm", "gru", "tcn", "lstm"])
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--days", type=int, default=365)
+    parser.add_argument(
+        "--seeds",
+        nargs="+",
+        type=int,
+        default=[0],
+        help="graines d'entraînement ; les métriques publiées en sont la moyenne",
+    )
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument(
         "--source",
@@ -71,6 +129,9 @@ def main() -> None:
         train, val, test = split_by_group(data, val_groups=[4], test_groups=[5])
     print(f"apprentissage {len(train)}, validation {len(val)}, test {len(test)}")
 
+    # Une évaluation ne relit que le dernier jeu de poids écrit : elle se fait donc sur une graine.
+    seeds = args.seeds[:1] if args.evaluate_only else args.seeds
+
     results = {}
     with tracking.tracked(
         "prediction",
@@ -80,39 +141,56 @@ def main() -> None:
             "days": args.days,
             "epochs": args.epochs,
             "models": args.models,
+            "seeds": seeds,
         },
     ):
         for name in args.models:
             start = time.perf_counter()
             out = ROOT / "models" / "predict"
-            if name == "lightgbm":
-                metrics = train_lightgbm(train, val, test)
-            elif args.evaluate_only:
-                import torch
+            runs = []
+            for seed in seeds:
+                if name == "lightgbm":
+                    metrics = train_lightgbm(train, val, test, seed=seed)
+                elif args.evaluate_only:
+                    import torch
 
-                from spareparts.predict.dataset import HORIZON
-                from spareparts.predict.models import ARCHITECTURES
+                    from spareparts.predict.dataset import HORIZON
+                    from spareparts.predict.models import ARCHITECTURES
 
-                model = ARCHITECTURES[name](
-                    5, train.static.shape[1], train.event_bin.shape[1], HORIZON
+                    model = ARCHITECTURES[name](
+                        5, train.static.shape[1], train.event_bin.shape[1], HORIZON
+                    )
+                    model.load_state_dict(torch.load(out / f"{name}_{args.scenario}.pt"))
+                    metrics = evaluate_network(model, val, test)
+                else:
+                    import torch
+
+                    model, metrics = train_network(
+                        name, train, val, test, epochs=args.epochs, seed=seed
+                    )
+                    out.mkdir(parents=True, exist_ok=True)
+                    weights = out / f"{name}_{args.scenario}.pt"
+                    torch.save(model.state_dict(), weights)
+                    tracking.register(f"predict_{name}", weights)
+                runs.append(metrics)
+                print(
+                    f"{name:9s} graine {seed} : 24 h PR-AUC {metrics['pr_auc']:.3f}  "
+                    f"F1 {metrics['f1']:.3f} | 7 j PR-AUC {metrics['a_7_jours']['pr_auc']:.3f}  "
+                    f"F1 {metrics['a_7_jours']['f1']:.3f}",
+                    flush=True,
                 )
-                model.load_state_dict(torch.load(out / f"{name}_{args.scenario}.pt"))
-                metrics = evaluate_network(model, val, test)
-            else:
-                import torch
-
-                model, metrics = train_network(name, train, val, test, epochs=args.epochs)
-                out.mkdir(parents=True, exist_ok=True)
-                weights = out / f"{name}_{args.scenario}.pt"
-                torch.save(model.state_dict(), weights)
-                tracking.register(f"predict_{name}", weights)
-            metrics["duree_s"] = round(time.perf_counter() - start, 1)
-            results[name] = metrics
-            week = metrics["a_7_jours"]
+            merged = merge_metrics(runs)
+            merged["graines"] = list(seeds)
+            merged["dispersion"] = dispersion(runs, DISPERSION_KEYS)
+            merged["duree_s"] = round(time.perf_counter() - start, 1)
+            results[name] = merged
+            week = merged["a_7_jours"]
+            spread = merged["dispersion"]
             print(
-                f"{name:9s} 24 h : rappel {metrics['rappel']:.3f}  F1 {metrics['f1']:.3f}  "
-                f"PR-AUC {metrics['pr_auc']:.3f} | 7 j : rappel {week['rappel']:.3f}  "
+                f"{name:9s} 24 h : rappel {merged['rappel']:.3f}  F1 {merged['f1']:.3f}  "
+                f"PR-AUC {merged['pr_auc']:.3f} | 7 j : rappel {week['rappel']:.3f}  "
                 f"F1 {week['f1']:.3f}  PR-AUC {week['pr_auc']:.3f}"
+                + (f"  (σ PR-AUC {spread['pr_auc']:.3f})" if spread else "")
             )
 
         report = ROOT / "reports" / "metrics"

@@ -1,17 +1,17 @@
-# Paramètres de P1 obtenus par recherche aléatoire (40 essais).
-# Coût moyen sur les graines [101, 102, 103] : 53683.5 UR
+# Paramètres de P1 obtenus par montée de coordonnée (4 départs, graines [101, 102, 103]).
+# Coût moyen sur les graines [101, 102, 103] : 51269.4 UR
 s:
-- 15
-- 10
-- 6
-- 4
-S:
-- 22
+- 19
 - 13
+- 4
+- 5
+S:
+- 28
+- 39
+- 12
 - 7
-- 8
 pm_factor:
-- 0.717
-- 1.389
-- 1.038
-- 1.588
+- 0.9
+- 1.15
+- 0.8
+- 1.302

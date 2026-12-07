@@ -79,8 +79,9 @@ def test_every_file_referenced_by_the_report_exists():
 
 def test_cover_uses_the_ensam_logo_and_documents_leak_free_scaling():
     cover = (RAPPORT / "rapport.tex").read_text(encoding="utf-8")
-    assert r"\includegraphics[width=8cm]{figures/ensam-logo.png}" in cover
-    assert "uniquement sur la période d'apprentissage" in cover
+    assert r"\includegraphics[width=6.8cm]{figures/ensam-logo.png}" in cover
+    assert "sur la seule période d'apprentissage" in cover
+    assert "évite une fuite" in cover
     assert (RAPPORT / "figures" / "ensam-logo.png").is_file()
 
 
@@ -95,6 +96,7 @@ def test_every_generated_table_is_included_in_the_report():
         "tableau_tost.tex",
         "tableau_sobol.tex",
         "tableau_generalisation.tex",
+        "tableau_generalisation_couts.tex",
         "tableau_plancher.tex",
     ):
         assert f"data/{name}" in text, f"{name} produit mais non inclus dans le rapport"
@@ -156,6 +158,8 @@ def test_generalisation_table_lists_every_composition(tmp_path, monkeypatch):
     # Une ligne par composition, la nominale en tête ; la part de famille n'a pas de sens pour
     # elle, et le meilleur agent se lit parmi les seuls agents du classement.
     report = {
+        # L'ordre du tableau des coûts suit cette liste, comme celui du tableau d'évaluation.
+        "policies": ["P0", "P1", "P2", "P3", "DQN", "P4", "P5", "BDQ", "Oracle"],
         "cases": [
             {
                 "nom": "nominal",

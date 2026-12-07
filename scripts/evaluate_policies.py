@@ -121,13 +121,22 @@ def tost(results: dict, reference: str, key: str, margin: float, level: float = 
     """Test d'équivalence TOST (deux tests unilatéraux) contre la politique de référence.
 
     Le test de Wilcoxon dit si une politique *diffère* de P1 ; le TOST dit si elle lui est
-    *équivalente* à une marge près, ou si elle est franchement meilleure. Les différences sont
+    *équivalente* à une marge près, ou si elle s'en écarte franchement. Les différences sont
     appariées graine par graine (nombres aléatoires communs). La marge est une fraction du coût
-    moyen de la référence : à ``margin = 0,02``, une politique est équivalente si son écart moyen
-    reste dans $\pm 2~\%$ du coût de P1.
+    moyen de la référence : à ``margin = 0,02``, la politique est comparée à un intervalle de
+    $\\pm 2~\\%$ du coût de P1.
 
-    Renvoie, par politique, l'écart moyen signé, la marge en unités relatives, les deux valeurs
-    unilatérales et le verdict (``équivalent``, ``meilleur``, ``moins bon`` ou ``non concluant``).
+    Le verdict se lit sur l'intervalle de confiance bilatéral de l'écart moyen. Un TOST à
+    ``level = 0,05`` se lit sur l'intervalle à $1 - 2\\text{level} = 90$~\\%, et non à 95~\\% :
+    chacune des deux hypothèses unilatérales teste à 5~\\%, ce qui correspond à l'intervalle
+    bilatéral à 90~\\%. Une politique est déclarée ``équivalent`` si toute la marge contient
+    l'intervalle, ``meilleur`` si l'intervalle est entièrement sous $-\\text{marge}$,
+    ``moins bon`` s'il est entièrement au-dessus de $+\\text{marge}$, et ``non concluant``
+    lorsque l'intervalle chevauche une borne de la marge — c'est-à-dire qu'il n'est ni assez
+    resserré pour établir l'équivalence, ni assez écarté pour trancher.
+
+    Renvoie, par politique, l'écart moyen signé, l'intervalle à 90~\\%, la marge en unités
+    absolues et relatives, les deux valeurs unilatérales et le verdict.
     """
     ref = np.array([r[key] for r in results[reference]["runs"]], dtype=float)
     delta = float(margin * ref.mean())
@@ -143,20 +152,26 @@ def tost(results: dict, reference: str, key: str, margin: float, level: float = 
         if se == 0:
             p_pas_pire = 0.0 if mean < delta else 1.0
             p_pas_meilleur = 0.0 if mean > -delta else 1.0
+            lo = hi = mean
         else:
             # H1 « pas pire » : écart < +marge ; H1 « pas meilleur » : écart > -marge.
             p_pas_pire = float(stats.t.cdf((mean - delta) / se, n - 1))
             p_pas_meilleur = float(stats.t.sf((mean + delta) / se, n - 1))
-        if p_pas_pire < level and p_pas_meilleur < level:
-            verdict = "équivalent"
-        elif p_pas_pire < level:
-            verdict = "meilleur"
-        elif p_pas_meilleur < level:
+            half = float(stats.t.ppf(1 - level, n - 1)) * se
+            lo, hi = mean - half, mean + half
+        # Verdict lu sur l'intervalle de confiance face à la marge (voir docstring).
+        if lo > delta:
             verdict = "moins bon"
+        elif hi < -delta:
+            verdict = "meilleur"
+        elif lo > -delta and hi < delta:
+            verdict = "équivalent"
         else:
             verdict = "non concluant"
         out[code] = {
             "ecart_moyen": mean,
+            "ic_low": lo,
+            "ic_high": hi,
             "marge": delta,
             "marge_relative": margin,
             "p_pas_pire": p_pas_pire,

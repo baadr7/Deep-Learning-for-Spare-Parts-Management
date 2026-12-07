@@ -67,9 +67,24 @@ test("la page d'évaluation restitue les tests d'équivalence", async ({ page })
   await expect(page.getByRole("heading", { name: "Évaluation et robustesse" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Scénario nominal" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Situations dégradées" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Plancher de représentation des espaces d'action" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Généralisation du classement" })).toBeVisible();
-  await page.waitForTimeout(1_000);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/e2e-evaluation.png`, fullPage: true });
+  // Laisser le tableau de généralisation et son graphique se dessiner avant les captures.
+  await page.waitForTimeout(2_000);
+  if (SHOTS) {
+    // Une capture par section, pour que le rapport insère quatre figures distinctes plutôt qu'une
+    // page entière à peine lisible.
+    const section = (title: string) =>
+      page.locator("section", { has: page.getByRole("heading", { name: title, exact: true }) });
+    await section("Scénario nominal").screenshot({ path: `${SHOTS}/e2e-evaluation-nominal.png` });
+    await section("Situations dégradées").screenshot({ path: `${SHOTS}/e2e-evaluation-robustesse.png` });
+    await section("Plancher de représentation des espaces d'action").screenshot({
+      path: `${SHOTS}/e2e-evaluation-plancher.png`,
+    });
+    await section("Généralisation du classement").screenshot({
+      path: `${SHOTS}/e2e-evaluation-generalisation.png`,
+    });
+  }
 });
 
 test("la page de reproductibilité liste les campagnes", async ({ page }) => {

@@ -8,7 +8,7 @@ P1 et P3 sont réglés composition par composition (graines 101-103) ; P0, P2, O
 
 | Composition | Techniciens | Part U | τ Kendall vs nominal | Ordre CDC | Coût P1 | Coût P2 | Meilleur agent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| nominal | 2 | — | 1.000 | oui | 52136 | 47135 | P4 (52799) |
+| nominal | 2 | — | 1.000 | oui | 50470 | 47135 | P4 (52799) |
 | composition_00 | 1 | 0.42 | 0.667 | non | 52642 | 53061 | P4 (52954) |
 | composition_01 | 2 | 0.10 | 0.944 | oui | 33921 | 31368 | P4 (34226) |
 | composition_02 | 2 | 0.48 | 1.000 | oui | 50033 | 45997 | P4 (50672) |
@@ -24,7 +24,7 @@ P1 et P3 sont réglés composition par composition (graines 101-103) ; P0, P2, O
 | 1 | Oracle Connaissance des pannes futures | 42408 |
 | 2 | P2 Maintenance conditionnelle | 47135 |
 | 3 | P3 Prédictive sans apprentissage par renforcement | 49220 |
-| 4 | P1 Seuils fixes optimisés | 52136 |
+| 4 | P1 Seuils fixes optimisés | 50470 |
 | 5 | P4 Agent DRL, niveau N1 | 52799 |
 | 6 | DQN DQN, niveau d'action réduit | 54932 |
 | 7 | P0 Seuils fixes réglés à la main | 55355 |

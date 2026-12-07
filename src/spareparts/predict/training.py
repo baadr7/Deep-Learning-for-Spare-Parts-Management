@@ -73,7 +73,9 @@ def split_by_group(data: PredictionData, val_groups, test_groups):
     return data.subset(~val & ~test), data.subset(val), data.subset(test)
 
 
-def train_lightgbm(train: PredictionData, val: PredictionData, test: PredictionData) -> dict:
+def train_lightgbm(
+    train: PredictionData, val: PredictionData, test: PredictionData, seed: int = 0
+) -> dict:
     """Un classifieur LightGBM par composant pour la panne dans les 24 heures."""
     import lightgbm as lgb
 
@@ -94,7 +96,7 @@ def train_lightgbm(train: PredictionData, val: PredictionData, test: PredictionD
                 subsample_freq=1,
                 colsample_bytree=0.8,
                 scale_pos_weight=10.0,
-                random_state=0,
+                random_state=seed,
                 deterministic=True,
                 force_row_wise=True,
                 verbose=-1,

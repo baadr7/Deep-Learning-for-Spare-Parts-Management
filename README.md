@@ -344,7 +344,7 @@ relatives (UR) ; intervalles à 95 % ; le test TOST porte sur une marge de ±2 %
 | Oracle (pannes futures connues) | 42408 [41755 ; 43061] | 97,29 % | 99,28 % | 10,2 % |
 | P2 Maintenance conditionnelle | 47135 [45574 ; 48697] | 96,71 % | 98,85 % | 23,9 % |
 | P3 Prédictive (sans apprentissage par renforcement) | 49220 [48252 ; 50189] | 96,83 % | 99,25 % | 2,1 % |
-| P1 Seuils fixes optimisés *(référence)* | 52136 [50882 ; 53391] | 96,69 % | 99,06 % | 1,1 % |
+| P1 Seuils fixes optimisés *(référence)* | 50470 [49283 ; 51657] | 96,86 % | 99,02 % | 1,4 % |
 | P4 Agent DRL, niveau N1 | 52799 [51232 ; 54365] | 96,44 % | 98,89 % | 3,9 % |
 | DQN (niveau d'action réduit) | 54932 [53347 ; 56517] | 96,13 % | 98,45 % | 12,9 % |
 | P0 Seuils fixes réglés à la main | 55355 [53702 ; 57008] | 96,08 % | 98,43 % | 12,4 % |

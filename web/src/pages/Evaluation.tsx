@@ -86,7 +86,11 @@ function VerdictBadge({ tost }: { tost?: TostResult }) {
       >
         {VERDICT_LABELS[tost.verdict]}
       </span>
-      <span className="text-[12px] text-ink-soft tabular">p = {fmtP(Math.min(tost.p_pas_pire, tost.p_pas_meilleur))}</span>
+      <span className="text-[12px] text-ink-soft">
+        {tost.verdict === "équivalent" || tost.verdict === "non concluant"
+          ? `TOST : p = ${fmtP(Math.max(tost.p_pas_pire, tost.p_pas_meilleur))}`
+          : "écart établi"}
+      </span>
     </span>
   );
 }
@@ -310,11 +314,15 @@ export function Evaluation() {
             </div>
             <p className="mt-3 text-[13px] text-ink-soft">
               L'écart à P1 se lit comme la somme des deux colonnes. P2, qui coûte{" "}
-              {fmtUR(plancher.bornes.P2)} et bat P1 sans apprentissage, est une politique à décision
-              machine par machine : le vocabulaire du niveau N2 permet d'exprimer ce type de
-              décision, si bien que le critère O4 est atteignable dans l'espace de décision complet.
-              Ce qui manque aux agents n'est donc pas l'existence d'une solution, mais leur capacité
-              à la retrouver avec la représentation et le budget d'entraînement dont ils disposent.
+              {fmtUR(plancher.bornes.P2)} et passe sous le coût de P1 sans apprentissage, est une
+              politique à décision machine par machine : le vocabulaire du niveau N2 permet
+              d'exprimer ce type de décision. Elle ne satisfait toutefois pas le critère O4, qui
+              exige une disponibilité au moins égale à celle de P1 : P2 cède précisément sur ce
+              point (98,85 % contre 99,02 % pour P1). Elle atteste donc seulement qu'un coût
+              inférieur à P1 est atteignable, sans établir qu'une politique conforme au critère
+              soit à portée des agents. Ce qui manque à ceux-ci n'est pas l'existence d'une solution
+              moins chère, mais leur capacité à en retrouver une avec la représentation et le budget
+              d'entraînement dont ils disposent.
             </p>
           </Section>
         </div>

@@ -36,14 +36,14 @@
   ],
   "reference": "P1",
   "bornes": {
-    "P1": 52136.240476015264,
+    "P1": 50470.20240898346,
     "P2": 47135.25132750522,
     "P3": 49220.37477821282,
     "Oracle": 42407.75694523439
   },
   "couts_publies": {
     "P0": 55355.1132653296,
-    "P1": 52136.240476015264,
+    "P1": 50470.20240898346,
     "P2": 47135.25132750522,
     "P3": 49220.37477821282,
     "DQN": 54931.68528446608,
@@ -213,10 +213,10 @@
       ]
     },
     "n1": {
-      "methode": "montée de coordonnée, 4 départs × 3 balayages",
+      "methode": "montée de coordonnée, 3 départs × 2 balayages",
       "n_actions": 1679616,
       "exhaustif": false,
-      "evaluations": 628,
+      "evaluations": 340,
       "plancher": {
         "action": [
           0,
@@ -261,21 +261,21 @@
       "espace": "reduced",
       "cout_agent": 54931.68528446608,
       "cout_plancher": 54279.32983610685,
-      "cout_p1": 52136.240476015264,
-      "ecart_observe": 2795.4448084508185,
+      "cout_p1": 50470.20240898346,
+      "ecart_observe": 4461.482875482623,
       "ecart_apprentissage": 652.3554483592306,
-      "ecart_representation": 2143.089360091588,
-      "part_apprentissage": 0.2333637374585669
+      "ecart_representation": 3809.1274271233924,
+      "part_apprentissage": 0.14621942223383785
     },
     "P4": {
       "espace": "n1",
       "cout_agent": 52798.7243956487,
       "cout_plancher": 50184.58250376315,
-      "cout_p1": 52136.240476015264,
-      "ecart_observe": 662.483919633436,
+      "cout_p1": 50470.20240898346,
+      "ecart_observe": 2328.5219866652405,
       "ecart_apprentissage": 2614.141891885549,
-      "ecart_representation": -1951.6579722521128,
-      "part_apprentissage": 3.945970331373476
+      "ecart_representation": -285.6199052203083,
+      "part_apprentissage": 1.1226614594390645
     }
   }
 }

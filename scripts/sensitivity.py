@@ -40,7 +40,13 @@ def main() -> None:
     for out in OUTPUTS:
         si = sobol.analyze(problem, mean[out].to_numpy(), calc_second_order=False, seed=0)
         result[out] = {
-            n: {"S1": float(si["S1"][i]), "ST": float(si["ST"][i])} for i, n in enumerate(names)
+            n: {
+                "S1": float(si["S1"][i]),
+                "S1_conf": float(si["S1_conf"][i]),
+                "ST": float(si["ST"][i]),
+                "ST_conf": float(si["ST_conf"][i]),
+            }
+            for i, n in enumerate(names)
         }
         ranked = sorted(names, key=lambda n: -result[out][n]["ST"])
         print(out, "  ".join(f"{n} {result[out][n]['ST']:.2f}" for n in ranked))

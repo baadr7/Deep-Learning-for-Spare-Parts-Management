@@ -175,7 +175,11 @@ def tost_table(evaluation: dict) -> None:
     """Verdicts du test d'équivalence TOST au coût, contre la politique de référence.
 
     Le test de Wilcoxon dit si une politique diffère de la référence ; le TOST dit si elle lui
-    est équivalente à une marge près, ou franchement meilleure. Les deux se lisent ensemble.
+    est équivalente à une marge près, ou si elle s'en écarte franchement. Le verdict se lit sur
+    l'intervalle de confiance à 90~\\% (et non à 95~\\%) de l'écart moyen, que la table publie
+    pour qu'il soit vérifiable : entièrement sous $-2$~\\% (meilleur), entièrement au-dessus de
+    $+2$~\\% (moins bon), entièrement dans la marge (équivalent), ou à cheval sur une borne
+    (non concluant).
     """
     nominal = evaluation["nominal"]
     tost_res = evaluation.get("tost_cout")
@@ -190,8 +194,11 @@ def tost_table(evaluation: dict) -> None:
         r = tost_res[code]
         change = 100 * r["ecart_moyen"] / ref_cost
         sign = "$+$" if change >= 0 else "$-$"
+        lo = 100 * r.get("ic_low", r["ecart_moyen"] - r["marge"]) / ref_cost
+        hi = 100 * r.get("ic_high", r["ecart_moyen"] + r["marge"]) / ref_cost
         rows.append(
             f"{code} & {fr(r['ecart_moyen'], 0)} & {sign}{fr(abs(change), 1)}~\\% "
+            f"& {signed(lo, 1)} à {signed(hi, 1)}~\\% "
             f"& {r['verdict']} \\\\"
         )
     write_tex("tableau_tost.tex", rows)
@@ -235,13 +242,18 @@ def sobol_table(sobol: dict) -> None:
     """Indices de Sobol totaux, du paramètre le plus influent sur le coût au moins influent.
 
     Le tableau se lit indépendamment de la figure : celle-ci empile, pour chaque paramètre, les
-    trois indicateurs ; celui-là donne les mêmes indices en regard, colonne par colonne.
+    trois indicateurs ; celui-là donne les mêmes indices en regard, colonne par colonne. Chaque
+    indice est suivi de l'intervalle de confiance à 95~\% que ``SALib`` estime par rééchantillonnage
+    (bootstrap) sur l'échantillon de Saltelli : c'est ce qui permet de dire si deux indices, comme
+    ceux des techniciens sur le coût et sur le TRS, se distinguent ou non.
     """
     outputs = list(sobol)
     params = sorted(sobol["cout_total"], key=lambda p: sobol["cout_total"][p]["ST"], reverse=True)
     rows = [
         f"{SOBOL_LABELS.get(p, p)} & "
-        + " & ".join(fr(sobol[o][p]["ST"], 3) for o in outputs)
+        + " & ".join(
+            f"${fr(sobol[o][p]['ST'], 3)} \\pm {fr(sobol[o][p]['ST_conf'], 3)}$" for o in outputs
+        )
         + " \\\\"
         for p in params
     ]
@@ -277,6 +289,18 @@ def generalisation_table(report: dict) -> None:
             f"& {fr(means['P1'])} & {fr(means['P2'])} & {best_cell} \\\\"
         )
     write_tex("tableau_generalisation.tex", rows)
+
+    # Coût moyen des neuf politiques pour chaque composition (tableau~\ref{tab:generalisation-couts}).
+    # Une ligne par politique, dans l'ordre des tableaux du chapitre d'évaluation.
+    cout_rows = [
+        " & ".join(
+            [code] + [fr(case["cout_moyen"][code]) for case in report["cases"]]
+        )
+        + " \\\\"
+        for code in report["policies"]
+        if all(code in case["cout_moyen"] for case in report["cases"])
+    ]
+    write_tex("tableau_generalisation_couts.tex", cout_rows)
 
     write(
         "generalisation.csv",
