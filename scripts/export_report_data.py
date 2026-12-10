@@ -114,7 +114,7 @@ def evaluation_tables(evaluation: dict) -> None:
                 else:
                     # Politique dont le modèle est lié aux familles du scénario nominal : elle
                     # ne s'applique pas à la situation correspondante.
-                    cells.append("---")
+                    cells.append("s.o.")
             rows.append(f"{code} & " + " & ".join(cells) + " \\\\")
         write_tex("tableau_robustesse.tex", rows)
 
@@ -143,7 +143,7 @@ def robustesse_effects(evaluation: dict) -> None:
     nominale et dans la situation dégradée, l'écart se calcule donc graine par graine — et la
     taille d'effet appariée ``d_z``, qui rapporte l'écart moyen à sa propre dispersion. Une
     politique dont le modèle dépend des familles du scénario nominal reste sans valeur en flotte
-    S0 ; sa cellule porte alors ``---``, comme dans le tableau des coûts.
+    S0 ; sa cellule porte alors ``s.o.`` (sans objet), comme dans le tableau des coûts.
     """
     runs = evaluation.get("runs")
     if not runs or "nominal" not in runs:
@@ -155,7 +155,7 @@ def robustesse_effects(evaluation: dict) -> None:
         for name in ROBUSTESSE_ORDRE:
             effect = effects.get(name, {}).get(code)
             if not effect:
-                cells.append("---")
+                cells.append("s.o.")
                 continue
             change = 100 * effect["variation"]
             sign = "$+$" if change >= 0 else "$-$"
@@ -234,7 +234,7 @@ def plancher_table(report: dict) -> None:
             f"& {signed(apprentissage)} ({signed(100 * apprentissage / reference, 1)}~\\%) "
             f"& {signed(representation)} ({signed(100 * representation / reference, 1)}~\\%) \\\\"
         )
-    rows.append(f"P1 & --- & {fr(reference)} & --- & --- & --- \\\\")
+    rows.append(f"P1 & s.o. & {fr(reference)} & s.o. & s.o. & s.o. \\\\")
     write_tex("tableau_plancher.tex", rows)
 
 
@@ -279,18 +279,19 @@ def generalisation_table(report: dict) -> None:
         means = case["cout_moyen"]
         agents = {c: means[c] for c in AGENTS if c in means}
         best = min(agents, key=agents.get) if agents else None
-        best_cell = f"{best} ({fr(agents[best])})" if best else "---"
+        best_cell = f"{best} ({fr(agents[best])})" if best else "s.o."
         part_u = case["part_U"]
         rows.append(
             f"{composition_label(case['nom'])} & {case['techniciens']} "
-            f"& {'---' if part_u != part_u else fr(part_u, 2)} "
+            f"& {'s.o.' if part_u != part_u else fr(part_u, 2)} "
             f"& {fr(case['kendall_vs_nominal'], 3)} "
             f"& {'oui' if case['ordre_cdc']['conserve'] else 'non'} "
             f"& {fr(means['P1'])} & {fr(means['P2'])} & {best_cell} \\\\"
         )
     write_tex("tableau_generalisation.tex", rows)
 
-    # Coût moyen des neuf politiques pour chaque composition (tableau~\ref{tab:generalisation-couts}).
+    # Coût moyen des neuf politiques pour chaque composition
+    # (tableau~\ref{tab:generalisation-couts}).
     # Une ligne par politique, dans l'ordre des tableaux du chapitre d'évaluation.
     cout_rows = [
         " & ".join(

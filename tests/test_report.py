@@ -79,7 +79,7 @@ def test_every_file_referenced_by_the_report_exists():
 
 def test_cover_uses_the_ensam_logo_and_documents_leak_free_scaling():
     cover = (RAPPORT / "rapport.tex").read_text(encoding="utf-8")
-    assert r"\includegraphics[width=6.8cm]{figures/ensam-logo.png}" in cover
+    assert r"\includegraphics[width=6.8cm,height=1.52cm]{figures/ensam-logo.png}" in cover
     assert "sur la seule période d'apprentissage" in cover
     assert "évite une fuite" in cover
     assert (RAPPORT / "figures" / "ensam-logo.png").is_file()
@@ -183,7 +183,7 @@ def test_generalisation_table_lists_every_composition(tmp_path, monkeypatch):
     export.generalisation_table(report)
 
     rows = (tmp_path / "tableau_generalisation.tex").read_text(encoding="utf-8").splitlines()
-    attendu_nominal = "Nominale & 2 & --- & 1,000 & oui & 52\\,136 & 47\\,135 & P4 (52\\,799)"
+    attendu_nominal = "Nominale & 2 & s.o. & 1,000 & oui & 52\\,136 & 47\\,135 & P4 (52\\,799)"
     attendu_c0 = "C0 & 1 & 0,42 & 0,667 & non & 52\\,642 & 53\\,061 & P4 (52\\,954)"
     assert rows[0].startswith(attendu_nominal)
     assert rows[1].startswith(attendu_c0)

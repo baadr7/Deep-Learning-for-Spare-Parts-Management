@@ -2,8 +2,11 @@
 
 **Pilotage conjoint de la maintenance et du stock de pièces de rechange d'une flotte de machines**
 
-Projet de semestre 9 — École Nationale Supérieure d'Arts et Métiers (ENSAM) Meknès
-Auteurs : **MA Bilal** et **Adam Elmadani** — 2026
+Projet de semestre 9, École Nationale Supérieure d'Arts et Métiers (ENSAM) de Meknès,
+filière IATD-SI, année universitaire 2026-2027.
+
+Auteurs : **Bilal Ma** et **Adam El Madani**.
+Encadrement : Pr. Aziza Belmaati, Pr. Oumaima Bounou et Pr. Chaymae Taraa.
 
 ---
 
@@ -12,39 +15,41 @@ Auteurs : **MA Bilal** et **Adam Elmadani** — 2026
 Ce projet étudie le pilotage conjoint de la maintenance et du stock de pièces de rechange d'une
 flotte de 100 machines réparties en deux familles, l'une vieillissant à l'usage, l'autre au
 calendrier. Un simulateur à événements discrets reproduit pannes, maintenances, approvisionnements,
-défauts de fabrication et télémétrie ; calibré sur le jeu *Microsoft Azure Predictive Maintenance*,
-il retrouve le nombre de pannes de chaque composant sur l'année 2015 à moins de 10 % près. Des
-réseaux de survie récurrents et convolutifs estiment le risque de panne de chaque composant à
-partir de 48 heures de signaux ; ils dépassent LightGBM sur données simulées et, à 7 jours, sur
-données réelles. Une politique prédictive fondée sur ces réseaux réduit le coût annuel de 5,6 % par
-rapport à une politique à seuils fixes optimisés — écart significatif sur 30 années simulées — mais
-une maintenance conditionnelle simple fait mieux encore, avec 9,6 % d'économie. Les agents
-d'apprentissage par renforcement profond (PPO avec masquage d'actions, DQN, Branching Dueling
-Q-Network) n'atteignent pas la politique à seuils optimisés ; le meilleur, qui règle chaque jour les
-seuils de maintenance et de stock, s'en approche à 1,3 % près, tandis que les agents qui décident
-machine par machine restent loin derrière. Un modèle de substitution ($R^2$ de 0,99 sur le coût)
-permet l'analyse de sensibilité de Sobol, et une application web restitue l'ensemble.
+défauts de fabrication et télémétrie. Calibré sur le jeu *Microsoft Azure Predictive Maintenance*,
+il retrouve le nombre de pannes de chaque composant sur l'année 2015 à moins de 10 % près.
+
+Des réseaux de survie récurrents et convolutifs estiment le risque de panne de chaque composant à
+partir de 48 heures de signaux. Ils dépassent LightGBM sur données simulées et, à 7 jours, sur
+données réelles en F1 (LightGBM garde la tête en précision-rappel).
+
+Sur 30 années simulées, une politique prédictive fondée sur ces réseaux réduit le coût annuel de
+2,5 % par rapport à une politique à seuils fixes optimisés, avec la meilleure disponibilité des
+politiques réalistes. Une maintenance conditionnelle simple fait mieux sur le coût (6,6 %
+d'économie), à disponibilité légèrement inférieure. Le gain reste modeste : l'écart de la politique
+prédictive n'est pas concluant au test d'équivalence à ±2 %.
+
+Les agents d'apprentissage par renforcement profond (PPO avec masquage d'actions, DQN, Branching
+Dueling Q-Network) n'atteignent pas la politique à seuils optimisés. Le meilleur, qui règle chaque
+jour les seuils de maintenance et de stock, reste 4,6 % au-dessus. Un modèle de substitution
+($R^2$ de 0,99 sur le coût) permet l'analyse de sensibilité de Sobol, et une application web
+restitue l'ensemble.
 
 ## Sommaire
 
-- [Deep Learning for Spare Parts Management](#deep-learning-for-spare-parts-management)
-  - [Résumé](#résumé)
-  - [Sommaire](#sommaire)
-  - [1. Contexte et objectifs](#1-contexte-et-objectifs)
-  - [2. Démarche](#2-démarche)
-  - [3. Organisation du dépôt](#3-organisation-du-dépôt)
-  - [4. Installation](#4-installation)
-  - [5. Données](#5-données)
-  - [6. Lancement](#6-lancement)
-  - [7. Application web](#7-application-web)
-  - [8. Reproduire les résultats](#8-reproduire-les-résultats)
-    - [Référence des scripts](#référence-des-scripts)
-  - [9. Tests et intégration continue](#9-tests-et-intégration-continue)
-  - [10. Suivi des expériences](#10-suivi-des-expériences)
-  - [11. Graines aléatoires](#11-graines-aléatoires)
-  - [12. Résultats de référence](#12-résultats-de-référence)
-  - [13. Rapport et documentation](#13-rapport-et-documentation)
-  - [14. Citation et licence](#14-citation-et-licence)
+1. [Contexte et objectifs](#1-contexte-et-objectifs)
+2. [Démarche](#2-démarche)
+3. [Organisation du dépôt](#3-organisation-du-dépôt)
+4. [Installation](#4-installation)
+5. [Données](#5-données)
+6. [Lancement](#6-lancement)
+7. [Application web](#7-application-web)
+8. [Reproduire les résultats](#8-reproduire-les-résultats)
+9. [Tests et intégration continue](#9-tests-et-intégration-continue)
+10. [Suivi des expériences](#10-suivi-des-expériences)
+11. [Graines aléatoires](#11-graines-aléatoires)
+12. [Résultats de référence](#12-résultats-de-référence)
+13. [Rapport, présentation et documentation](#13-rapport-présentation-et-documentation)
+14. [Citation et licence](#14-citation-et-licence)
 
 ---
 
@@ -74,7 +79,7 @@ Données Azure ──▶ calibration des lois de durée de vie ──▶ simulat
                                                                      │
                            ┌─────────────────────────────────────────┼──────────────────────────┐
                            ▼                                         ▼                          ▼
-              modèles de prédiction (GRU/TCN/LSTM)      politiques (P0…P5, DQN, BDQ)      plan d'expériences
+              modèles de prédiction (GRU/TCN/LSTM)      politiques (P0 à P5, DQN, BDQ)    plan d'expériences
                            │                                         │                          │
                            └──────────────▶ évaluation comparative ◀─┘                          │
                                           (Wilcoxon, TOST ±2 %, IC)                             │
@@ -104,20 +109,21 @@ graines d'évaluation sont postérieures à celles du réglage, afin d'écarter 
 | `src/spareparts/surrogate` | Plan d'expériences et modèle de substitution |
 | `src/spareparts/api` | API FastAPI de l'application web |
 | `src/spareparts/data` | Chargement et contrôle du jeu de données Azure |
-| `models` | Modèles entraînés (`predict`, `rl`, `surrogate`) et résultats produits |
+| `models` | Modèles entraînés : prédiction (`predict`), agents (`rl`), substitution (`surrogate`) |
 | `reports` | Rapports d'évaluation et métriques brutes (JSON, Markdown) |
 | `scripts` | Optimisation, entraînement, évaluation et export vers le rapport |
 | `web` | Interface React (voir [`web/DESIGN.md`](web/DESIGN.md)) |
 | `tests` | Tests du simulateur, des politiques, de la prédiction, de l'API et du rapport |
 | `docs/cdc` | Cahier des charges ([PDF](docs/cdc/cahier_des_charges.pdf)) |
-| `docs/rapport` | Rapport LaTeX et ses données (`data`, `figures`) |
+| `docs/rapport` | Rapport LaTeX, ses données (`data`) et ses figures (`figures`) |
+| `docs/soutenance` | Présentation de soutenance (PowerPoint) |
 
 ## 4. Installation
 
 Prérequis : **Python 3.11** avec [uv](https://docs.astral.sh/uv/) et **Node.js 20** ou plus récent.
 
 ```bash
-uv sync                       # environnement Python (numpy, simpy, fastapi, …)
+uv sync                       # environnement Python (numpy, simpy, fastapi...)
 cd web && npm install         # interface (React 19, Vite 6, Vitest)
 ```
 
@@ -143,11 +149,10 @@ sur données réelles ; il n'est pas versionné (voir `data/raw/.gitkeep`). Les 
 simulateur sont écrits dans `data/processed`.
 
 La standardisation des signaux Azure suit une règle stricte de non-fuite : la moyenne et l'écart-type
-sont estimés **uniquement sur la période d'apprentissage** (janvier à août 2015, antérieure au
-1er septembre), puis appliqués sans réajustement à la validation et au test. Les métriques Azure
-archivées dans `reports/metrics` proviennent de la campagne antérieure à cette correction ; elles
-doivent être régénérées avec `uv run python scripts/train_predictor.py --source azure --rebuild`
-lorsque les CSV bruts sont disponibles.
+sont estimés **uniquement sur la période d'apprentissage** (janvier à août 2015), puis appliqués sans
+réajustement à la validation et au test. Les métriques Azure se régénèrent avec
+`uv run python scripts/train_predictor.py --source azure --rebuild` lorsque les CSV bruts sont
+présents.
 
 ## 6. Lancement
 
@@ -171,14 +176,14 @@ docker compose up --build
 
 ## 7. Application web
 
-L'interface (React 19 / Vite 6, thème clair, chiffres en premier) expose neuf pages :
+L'interface (React 19 et Vite 6, thème clair, chiffres en premier) compte neuf pages, plus la
+fiche détaillée de chaque machine :
 
 | Page | Rôle |
 | --- | --- |
 | Tableau de bord | Indicateurs clés et évolution du coût |
 | Flotte en direct | Simulation diffusée en temps réel (WebSocket), magasin et techniciens |
-| Machines | Vue tabulaire de la flotte, filtrable |
-| Fiche machine | États, signaux, taux de défaut, alarmes et événements d'une machine |
+| Machines | Vue tabulaire de la flotte, filtrable ; la fiche d'une machine détaille ses états, signaux, défauts et événements |
 | Stock | Niveau de stock, commandes en cours et machines en attente de pièce |
 | Comparaison | Comparaison de politiques sur plusieurs réplications, avec intervalles |
 | Évaluation | Rapport comparatif, robustesse, test TOST, généralisation et plancher d'action |
@@ -218,26 +223,27 @@ l'extra `ml` installé ([§ 4](#4-installation)).
 uv run python scripts/calibrate_azure.py
 uv run python scripts/validate_azure.py
 
-# 2. Entraîner les modèles de prédiction et la politique prédictive
+# 2. Entraîner les modèles de prédiction et régler la politique prédictive
 uv run python scripts/train_predictor.py
+uv run python scripts/train_predictor.py --source azure
 uv run python scripts/tune_p3.py
 
-# 3. Régler les politiques de référence et entraîner les agents
-uv run python scripts/optimize_p1.py --trials 40
-uv run python scripts/train_rl.py --level n1
-uv run python scripts/train_rl.py --level n2
-uv run python scripts/train_rl.py --level reduced --algo dqn
-uv run python scripts/train_bdq.py
+# 3. Régler la politique de référence et entraîner les agents (trois graines chacun)
+uv run python scripts/optimize_p1.py
+uv run python scripts/train_rl.py --level n1 --risk --drift --curriculum --seeds 0 1 2
+uv run python scripts/train_rl.py --level n2 --risk --drift --curriculum --seeds 0 1 2
+uv run python scripts/train_rl.py --level reduced --algo dqn --risk --drift --curriculum --seeds 0 1 2
+uv run python scripts/train_bdq.py --risk --drift --curriculum --seeds 0 1 2
 uv run python scripts/choose_agent_mode.py
 
 # 4. Construire le modèle de substitution et l'analyse de sensibilité
-uv run python scripts/train_surrogate.py --replications 5
+uv run python scripts/train_surrogate.py
 uv run python scripts/sensitivity.py
 
 # 5. Évaluer, mesurer la généralisation et le plancher d'action
 uv run python scripts/evaluate_policies.py --robustness
 uv run python scripts/generate_fleets.py --n 5
-uv run python scripts/generalize_ranking.py --replications 30
+uv run python scripts/generalize_ranking.py
 uv run python scripts/action_space_floor.py
 
 # 6. Préparer les données du rapport et le compiler
@@ -254,6 +260,7 @@ latexmk -xelatex -cd docs/rapport/rapport.tex
 | `scripts/train_predictor.py` | Simule cinq années, entraîne LightGBM, GRU, TCN et LSTM, écrit `reports/metrics` |
 | `scripts/tune_p3.py` | Règle les seuils de la politique prédictive P3 |
 | `scripts/optimize_p1.py` | Règle la politique à seuils fixes P1 et enregistre ses paramètres |
+| `scripts/optimize_surrogate.py` | Variante de réglage de P1 par optimisation bayésienne sur le modèle de substitution (non retenue dans le rapport) |
 | `scripts/train_rl.py --level {reduced,n1,n2}` | Entraîne P4 (N1), P5 (N2) ou le DQN de comparaison (`--resume` prolonge un apprentissage) |
 | `scripts/train_bdq.py` | Entraîne le Branching Dueling Q-Network au niveau N2 |
 | `scripts/choose_agent_mode.py` | Choisit entre action la plus probable et tirage pour P4 et P5 |
@@ -336,32 +343,35 @@ celles du réglage et de la sélection, ce qui évite un biais optimiste.
 
 ## 12. Résultats de référence
 
-Scénario nominal S1, 30 réplications (graines 9000-9029), horizon de 365 jours. Coûts en unités
-relatives (UR) ; intervalles à 95 % ; le test TOST porte sur une marge de ±2 % du coût de P1.
+Scénario nominal S1, 30 réplications (graines 9000 à 9029), horizon de 365 jours. Coûts en unités
+relatives (UR), intervalles de confiance à 95 %. L'écart et le verdict comparent chaque politique à
+P1 avec un test d'équivalence (TOST) sur une marge de ±2 % du coût.
 
-| Politique | Coût total (UR) | TRS | Disponibilité | Ruptures |
-| --- | --- | --- | --- | --- |
-| Oracle (pannes futures connues) | 42408 [41755 ; 43061] | 97,29 % | 99,28 % | 10,2 % |
-| P2 Maintenance conditionnelle | 47135 [45574 ; 48697] | 96,71 % | 98,85 % | 23,9 % |
-| P3 Prédictive (sans apprentissage par renforcement) | 49220 [48252 ; 50189] | 96,83 % | 99,25 % | 2,1 % |
-| P1 Seuils fixes optimisés *(référence)* | 50470 [49283 ; 51657] | 96,86 % | 99,02 % | 1,4 % |
-| P4 Agent DRL, niveau N1 | 52799 [51232 ; 54365] | 96,44 % | 98,89 % | 3,9 % |
-| DQN (niveau d'action réduit) | 54932 [53347 ; 56517] | 96,13 % | 98,45 % | 12,9 % |
-| P0 Seuils fixes réglés à la main | 55355 [53702 ; 57008] | 96,08 % | 98,43 % | 12,4 % |
-| P5 Agent DRL, niveau N2 | 67049 [65137 ; 68960] | 95,00 % | 97,97 % | 4,5 % |
-| BDQ (niveau N2) | 74825 [71271 ; 78379] | 95,58 % | 98,45 % | 3,7 % |
+| Politique | Coût total (UR) | Écart à P1 | Verdict TOST | TRS | Disponibilité | Ruptures |
+| --- | --- | --- | --- | --- | --- | --- |
+| Oracle (durées de vie connues, hors concours) | 42 408 [41 755 ; 43 061] | -16,0 % | meilleur | 97,29 % | 99,28 % | 10,2 % |
+| P2 Maintenance conditionnelle | 47 135 [45 574 ; 48 697] | -6,6 % | meilleur | 96,71 % | 98,85 % | 23,9 % |
+| P3 Prédictive (réseau de survie) | 49 220 [48 252 ; 50 189] | -2,5 % | non concluant | 96,83 % | 99,25 % | 2,1 % |
+| P1 Seuils fixes optimisés *(référence)* | 50 470 [49 283 ; 51 657] | | | 96,86 % | 99,02 % | 1,4 % |
+| P4 Agent PPO, niveau N1 | 52 799 [51 232 ; 54 365] | +4,6 % | moins bon | 96,44 % | 98,89 % | 3,9 % |
+| DQN, niveau réduit | 54 932 [53 347 ; 56 517] | +8,8 % | moins bon | 96,13 % | 98,45 % | 12,9 % |
+| P0 Seuils fixes réglés à la main | 55 355 [53 702 ; 57 008] | +9,7 % | moins bon | 96,08 % | 98,43 % | 12,4 % |
+| P5 Agent PPO, niveau N2 | 67 049 [65 137 ; 68 960] | +32,8 % | moins bon | 95,00 % | 97,97 % | 4,5 % |
+| BDQ, niveau N2 | 74 825 [71 271 ; 78 379] | +48,3 % | moins bon | 95,58 % | 98,45 % | 3,7 % |
 
-Les classements s'entendent sous réserve de la variabilité inter-compositions mesurée en
-généralisation. Le détail complet (tableaux de robustesse, écarts TOST, indices de Sobol,
+L'oracle connaît les durées de vie réelles des composants : ce n'est pas une politique réalisable,
+mais un repère de ce qu'une information parfaite rapporterait. Parmi les politiques réalistes, P2
+est la moins chère et P3 offre la meilleure disponibilité. Le détail (robustesse, indices de Sobol,
 généralisation, plancher d'action) se trouve dans [`reports/`](reports) et dans le rapport.
 
-## 13. Rapport et documentation
+## 13. Rapport, présentation et documentation
 
 | Document | Emplacement |
 | --- | --- |
-| Rapport complet (LaTeX) | [`docs/rapport/rapport.tex`](docs/rapport/rapport.tex) |
 | Rapport compilé (PDF) | [`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf) |
-| Données des figures et tableaux | `docs/rapport/data` |
+| Sources LaTeX du rapport | [`docs/rapport/rapport.tex`](docs/rapport/rapport.tex) |
+| Données des figures et tableaux | [`docs/rapport/data`](docs/rapport/data) |
+| Présentation de soutenance | [`docs/soutenance/presentation_soutenance.pptx`](docs/soutenance/presentation_soutenance.pptx) |
 | Cahier des charges | [`docs/cdc/cahier_des_charges.pdf`](docs/cdc/cahier_des_charges.pdf) |
 | Système visuel de l'interface | [`web/DESIGN.md`](web/DESIGN.md) |
 
@@ -372,9 +382,10 @@ La compilation du rapport requiert XeLaTeX et `latexmk`, qui enchaîne les passe
 latexmk -xelatex -cd docs/rapport/rapport.tex
 ```
 
-Le rapport emploie les polices du poste de référence lorsqu'elles existent (Palatino Linotype,
-Segoe UI, Cambria Math) et bascule sinon vers leurs équivalents libres (Pagella, Heros), de sorte
-qu'il se compile indifféremment sous Windows ou sous TeX Live.
+Le rapport et la présentation partagent la charte de l'application : Segoe UI pour le texte,
+Consolas pour le code, violet et jaune sur fond blanc. Lorsque ces polices sont absentes (sous
+TeX Live par exemple), le rapport bascule vers leurs équivalents libres (TeX Gyre Heros, Pagella
+Math), de sorte qu'il se compile sous Windows comme sous Linux.
 
 ## 14. Citation et licence
 
@@ -382,9 +393,9 @@ Métadonnées de citation dans [`CITATION.cff`](CITATION.cff). Projet distribué
 (voir [`LICENSE`](LICENSE)).
 
 ```bibtex
-@software{bilal_elmadani_spareparts_2026,
+@software{ma_elmadani_spareparts_2026,
   title  = {Pilotage conjoint de la maintenance et du stock de pièces de rechange d'une flotte de machines},
-  author = {Bilal, MA and Elmadani, Adam},
+  author = {Ma, Bilal and {El Madani}, Adam},
   year   = {2026},
   note   = {Projet de semestre 9, ENSAM Meknès}
 }

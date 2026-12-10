@@ -11,28 +11,38 @@
 \usepackage[french]{babel}
 \frenchsetup{StandardLists=true}
 
-% Polices du poste de référence (Windows). En intégration continue, où ces polices sont absentes,
-% la compilation retombe sur les équivalents libres de TeX Live, de métriques voisines :
-% Pagella pour Palatino, Heros pour Segoe UI, Pagella Math pour Cambria Math.
-\IfFontExistsTF{Palatino Linotype}
-  {\setmainfont{Palatino Linotype}}
-  {\setmainfont{TeX Gyre Pagella}}
+% Polices de la présentation de soutenance : Segoe UI pour le texte, Segoe UI Semibold pour les
+% titres et la graisse, Consolas pour les identifiants. En intégration continue, où ces polices
+% sont absentes, la compilation retombe sur les équivalents libres de TeX Live : Heros pour
+% Segoe UI, Pagella Math pour Cambria Math.
 \IfFontExistsTF{Segoe UI}
-  {\setsansfont{Segoe UI}[BoldFont={Segoe UI Semibold}]}
-  {\setsansfont{TeX Gyre Heros}}
-\IfFontExistsTF{Segoe UI Light}
-  {\newfontfamily\affiche{Segoe UI Light}}
-  {\newfontfamily\affiche{TeX Gyre Heros}}
+  {\setmainfont{Segoe UI}[BoldFont={Segoe UI Semibold},ItalicFont={Segoe UI Italic},
+     BoldItalicFont={Segoe UI Semibold Italic}]
+   \setsansfont{Segoe UI}[BoldFont={Segoe UI Semibold},ItalicFont={Segoe UI Italic},
+     BoldItalicFont={Segoe UI Semibold Italic}]}
+  {\setmainfont{TeX Gyre Heros}\setsansfont{TeX Gyre Heros}}
+\IfFontExistsTF{Consolas}
+  {\setmonofont{Consolas}[Scale=MatchLowercase]}
+  {}
 \IfFontExistsTF{Cambria Math}
   {\setmathfont{Cambria Math}}
   {\setmathfont{TeX Gyre Pagella Math}}
 
 \usepackage[top=2.7cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=15pt,headsep=0.8cm,footskip=1.2cm]{geometry}
 \usepackage{xcolor}
-\definecolor{primaire}{HTML}{1F3B57}
-\definecolor{accent}{HTML}{C0602E}
-\definecolor{fond}{HTML}{EEF2F6}
-\definecolor{gris}{HTML}{6F7C89}
+% Jetons de web/DESIGN.md, ceux de l'application et de la présentation de soutenance.
+\definecolor{encre}{HTML}{221B2D}      % texte et titres
+\definecolor{gris}{HTML}{5A5467}       % texte secondaire
+\definecolor{filet}{HTML}{CCC8D6}      % filets et bordures
+\definecolor{fond}{HTML}{F7F6FB}       % fond discret
+\definecolor{primaire}{HTML}{763EBD}   % violet : numéros, liens, première série de données
+\definecolor{prune}{HTML}{5E2B9A}      % violet foncé
+\definecolor{lavande}{HTML}{EBE3FC}    % violet très clair : remplissage
+\definecolor{accent}{HTML}{D9A00F}     % jaune soutenu : seconde série de données, jamais du texte
+\definecolor{soleil}{HTML}{F8CC2F}
+\definecolor{soleilclair}{HTML}{FFF4C6}
+\definecolor{soleilfonce}{HTML}{694914}
+\definecolor{panne}{HTML}{CC3430}
 
 \usepackage{microtype}
 \usepackage{setspace}
@@ -72,45 +82,41 @@
 \usepgfplotslibrary{fillbetween}
 \pgfplotsset{compat=1.18}
 \usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=primaire,citecolor=accent,urlcolor=accent,
-  pdftitle={Rapport de projet, Deep Learning for Spare Parts Management},
-  pdfauthor={MA Bilal et Adam Elmadani}}
+\hypersetup{colorlinks=true,linkcolor=primaire,citecolor=primaire,urlcolor=primaire,
+  pdftitle={Rapport de projet, Deep Learning pour la gestion des pièces de rechange},
+  pdfauthor={Bilal Ma et Adam El Madani}}
 \urlstyle{same}
 
 % Capture d'écran encadrée d'un liseré discret, à largeur et hauteur bornées.
 \newcommand{\ecran}[2][0.96\linewidth]{%
   {\setlength{\fboxsep}{1.6pt}\setlength{\fboxrule}{0.5pt}%
-   \fcolorbox{gris!35}{white}{\includegraphics[width=#1,height=0.65\textheight,keepaspectratio]{#2}}}}
+   \fcolorbox{filet}{white}{\includegraphics[width=#1,height=0.65\textheight,keepaspectratio]{#2}}}}
 % Variante à hauteur explicite, pour ajuster finement la pagination d'une capture.
 \newcommand{\ecranH}[3][0.96\linewidth]{%
   {\setlength{\fboxsep}{1.6pt}\setlength{\fboxrule}{0.5pt}%
-   \fcolorbox{gris!35}{white}{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}}}
+   \fcolorbox{filet}{white}{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}}}
 
 % ---------------------------------------------------------------- Titres
-\titleformat{\chapter}[display]
-  {\sffamily\bfseries\color{primaire}}
-  {\filright\normalfont\sffamily\fontsize{12}{14}\selectfont\textcolor{accent}{\MakeUppercase{\chaptertitlename}~\thechapter}}
-  {1.1em}
-  {\fontsize{23}{27}\selectfont}
-  [\vspace{0.5em}{\color{primaire!18}\titlerule[0.9pt]}]
-\titlespacing*{\chapter}{0pt}{1.0em}{2.4em}
-\titleformat{name=\chapter,numberless}[display]
-  {\sffamily\bfseries\color{primaire}}
-  {}{0pt}{\fontsize{23}{27}\selectfont}
-  [\vspace{0.5em}{\color{primaire!18}\titlerule[0.9pt]}]
-\titlespacing*{name=\chapter,numberless}{0pt}{1.0em}{2.2em}
+\titleformat{\chapter}[block]
+  {\sffamily\bfseries\color{encre}\fontsize{24}{29}\selectfont\raggedright}
+  {\textcolor{primaire}{\thechapter}}{0.55em}{}
+\titlespacing*{\chapter}{0pt}{0.6em}{1.9em}
+\titleformat{name=\chapter,numberless}[block]
+  {\sffamily\bfseries\color{encre}\fontsize{24}{29}\selectfont\raggedright}
+  {}{0pt}{}
+\titlespacing*{name=\chapter,numberless}{0pt}{0.6em}{1.7em}
 
-\titleformat{\section}{\sffamily\fontsize{15}{18}\selectfont\color{primaire}}
-  {\textcolor{accent}{\thesection}}{0.7em}{}[\nopagebreak\vspace{-0.3em}\nopagebreak{\color{primaire!18}\titlerule[0.7pt]}]
-\titlespacing*{\section}{0pt}{1.7em}{0.9em}
-\titleformat{\subsection}{\sffamily\bfseries\fontsize{12.5}{15}\selectfont\color{primaire}}
-  {\thesubsection}{0.7em}{}
+\titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{encre}}
+  {\textcolor{primaire}{\thesection}}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.7em}{0.7em}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12.5}{15}\selectfont\color{encre}}
+  {\textcolor{primaire}{\thesubsection}}{0.7em}{}
 \titlespacing*{\subsection}{0pt}{1.3em}{0.4em}
-\newcommand{\intertitre}[1]{\par\vspace{0.3em}{\sffamily\bfseries\color{primaire}#1}\par\vspace{-0.2em}}
+\newcommand{\intertitre}[1]{\par\vspace{0.3em}{\sffamily\bfseries\color{encre}#1}\par\vspace{-0.2em}}
 
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{2}
-\titlecontents{chapter}[1.8em]{\addvspace{9pt}\sffamily\bfseries\color{primaire}}
+\titlecontents{chapter}[1.8em]{\addvspace{9pt}\sffamily\bfseries\color{encre}}
   {\contentslabel{1.8em}}{}{\titlerule*[0.7pc]{.}\contentspage}[\addvspace{2pt}]
 \titlecontents{section}[4.0em]{\addvspace{1pt}\small}
   {\contentslabel{2.2em}}{}{\titlerule*[0.7pc]{.}\contentspage}
@@ -134,22 +140,22 @@
 \fancypagestyle{corps}{%
   \fancyhf{}%
   \fancyhead[L]{\sffamily\footnotesize\color{gris}\leftmark}%
-  \fancyfoot[L]{\sffamily\footnotesize\color{gris}ENSAM Meknès \quad·\quad 2026-2027}%
+  \fancyfoot[L]{\sffamily\footnotesize\color{gris}Deep Learning pour la gestion des pièces de rechange \quad·\quad ENSAM Meknès}%
   \fancyfoot[R]{\sffamily\footnotesize\color{gris}\thepage}%
   \renewcommand{\headrulewidth}{0pt}}
 \fancypagestyle{plain}{%
   \fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\color{gris}\thepage}%
   \renewcommand{\headrulewidth}{0pt}}
-\renewcommand{\chaptermark}[1]{\markboth{\textcolor{accent}{\thechapter}\quad #1}{}}
+\renewcommand{\chaptermark}[1]{\markboth{\textcolor{primaire}{\thechapter}\quad #1}{}}
 
 \setlist{itemsep=0.2em,topsep=0.3em,leftmargin=1.4em}
-\setlist[itemize,1]{label={\textcolor{accent}{\small\textbullet}}}
+\setlist[itemize,1]{label={\textcolor{primaire}{\small\textbullet}}}
 
 \renewcommand{\arraystretch}{1.28}
 \newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
 \newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \newcolumntype{R}{>{\RaggedLeft\arraybackslash}X}
-\newcommand{\hd}[1]{\leavevmode{\sffamily\bfseries\color{primaire}#1}}
+\newcommand{\hd}[1]{\leavevmode{\sffamily\bfseries\color{gris}#1}}
 % Lignes de tableau générées par scripts/export_report_data.py. La primitive \@@input, à la
 % différence de \input, ne laisse rien derrière elle qui ouvrirait une cellule avant \bottomrule.
 \makeatletter
@@ -171,78 +177,74 @@
 \pgfplotsset{
   rapport/.style={
     width=\linewidth, height=6.2cm,
-    axis lines*=left, axis line style={gris!60},
+    axis lines*=left, axis line style={filet},
     tick style={draw=none},
-    ticklabel style={font=\sffamily\footnotesize, text=gris!90!black},
-    label style={font=\sffamily\footnotesize, text=gris!90!black},
+    ticklabel style={font=\sffamily\footnotesize, text=gris},
+    label style={font=\sffamily\footnotesize, text=gris},
     legend style={font=\sffamily\footnotesize, draw=none, fill=none},
-    ymajorgrids, grid style={gris!15},
+    ymajorgrids, grid style={filet!55},
   },
 }
 
-% Page de titre d'un liminaire (dédicace, remerciements, résumé, abstract, abréviations).
+% Page de titre d'un liminaire (dédicace, remerciements, résumé, abréviations).
 \newcommand{\liminaire}[1]{%
   \clearpage\thispagestyle{liminaires}%
-  {\sffamily\fontsize{20}{24}\selectfont\color{primaire}#1}\par
-  \vspace{0.2em}{\color{accent}\rule{2.2cm}{2.2pt}}\par\vspace{1.1em}}
+  {\sffamily\bfseries\fontsize{24}{29}\selectfont\color{encre}#1}\par\vspace{1.7em}}
 
 \begin{document}
 
 % ================================================================ Page de garde
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-\begin{tikzpicture}[remember picture,overlay]
-  \fill[primaire] (current page.north west) rectangle ([xshift=1.3cm]current page.south west);
-  \fill[accent] ([xshift=1.3cm]current page.north west) rectangle ([xshift=1.38cm]current page.south west);
-  \fill[primaire] ([yshift=-0.5cm]current page.north west) rectangle (current page.north east);
-  \fill[primaire] (current page.south west) rectangle ([yshift=0.5cm]current page.south east);
-\end{tikzpicture}
-\sffamily
-\vspace*{0.75cm}
-\begin{center}
-\includegraphics[width=6.8cm]{figures/ensam-logo.png}
-\end{center}
-\vspace{0.15cm}
-\begin{center}
-{\small\color{gris}\addfontfeatures{LetterSpace=6}UNIVERSITÉ MOULAY ISMAÏL}\par
-\vspace{3pt}
-{\small\color{gris}\addfontfeatures{LetterSpace=3}ÉCOLE NATIONALE SUPÉRIEURE D'ARTS ET MÉTIERS, MEKNÈS}\par
-\vspace{3pt}
-{\small\color{gris}Filière Intelligence Artificielle \& Technologies des Données, Systèmes Industriels (IATD-SI)}\par
-\vspace{1.15cm}
-{\color{accent}\rule{2.4cm}{2.5pt}}\par
-\vspace{0.5cm}
-{\affiche\fontsize{31}{37}\selectfont\color{primaire}Rapport de projet}\par
+% Page de garde au modèle de la couverture de la présentation : logo, titre, auteurs et la grille
+% des cent machines, colorées selon leur état comme dans l'interface graphique.
+\sffamily\raggedright
+\vspace*{-0.4cm}
+% Même rapport largeur sur hauteur que sur la couverture de la présentation (3,35 x 0,75 in).
+\includegraphics[width=6.8cm,height=1.52cm]{figures/ensam-logo.png}\par
+\vspace{2.1cm}
+{\fontsize{13}{16}\selectfont\color{gris}Rapport de projet}\par
+\vspace{0.35cm}
+{\bfseries\fontsize{30}{36}\selectfont\color{encre}Deep Learning pour la gestion\\des pièces de rechange}\par
 \vspace{0.45cm}
-{\fontsize{17}{21}\selectfont\color{primaire!80}Deep Learning for Spare Parts Management}\par
-\vspace{0.4cm}
-\parbox{13cm}{\centering\rmfamily\large\itshape\color{gris!80!black}Pilotage conjoint de la maintenance et du stock de pièces de rechange d'une flotte de machines industrielles}\par
-\end{center}
-\vfill
+\parbox{13.5cm}{\raggedright\fontsize{13}{17}\selectfont\color{gris}Pilotage conjoint de la maintenance et du stock de pièces de rechange d'une flotte de 100~machines industrielles, du simulateur aux agents d'apprentissage}\par
+\vspace{1.5cm}
 \noindent
-\begin{minipage}[t]{0.47\linewidth}
-  {\sffamily\bfseries\color{primaire}\small RÉALISÉ PAR}\par\vspace{0.3em}
-  {\color{accent}\rule{1.5cm}{1.5pt}}\par\vspace{0.6em}
-  \textbf{MA Bilal}\par
-  \textbf{Adam Elmadani}\par
-  \vspace{0.35em}
-  {\color{gris}\small Élèves-ingénieurs, 3\textsuperscript{e} année}\par
-  {\color{gris}\small Filière IATD-SI}
+\begin{minipage}[b]{0.42\linewidth}
+  {\small\color{gris}Réalisé par}\par\vspace{0.25em}
+  {\bfseries\large\color{encre}Bilal Ma\par Adam El Madani\par}
+  \vspace{1.3em}
+  {\small\color{gris}Encadré par}\par\vspace{0.25em}
+  {\color{encre}Pr. Aziza Belmaati\par Pr. Oumaima Bounou\par Pr. Chaymae Taraa\par}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.47\linewidth}
-  {\sffamily\bfseries\color{primaire}\small ENCADRÉ PAR}\par\vspace{0.3em}
-  {\color{accent}\rule{1.5cm}{1.5pt}}\par\vspace{0.6em}
-  Pr. Aziza Belmaati\par
-  Pr. Oumaima Bounou\par
-  Pr. Chaymae Taraa\par
-  \vspace{0.35em}
-  {\color{gris}\small ENSAM Meknès}
+\begin{minipage}[b]{0.52\linewidth}\raggedleft
+\begin{tikzpicture}[x=1mm,y=-1mm,
+    chiffre/.style={font=\ttfamily\fontsize{5.5}{6}\selectfont, inner sep=0pt},
+    ok/.style={fill=lavande},              ok-t/.style={text=prune},
+    test/.style={fill=lavande!55!white},   test-t/.style={text=prune},
+    prev/.style={fill=primaire!62},        prev-t/.style={text=white},
+    rep/.style={fill=prune},               rep-t/.style={text=white},
+    piece/.style={fill=soleil},            piece-t/.style={text=soleilfonce},
+    tech/.style={fill=soleilclair, draw=accent, line width=0.5pt}, tech-t/.style={text=soleilfonce},
+    panne/.style={fill=panne},             panne-t/.style={text=white}]
+  \foreach \i in {0,...,99} {
+    \gdef\etat{ok}%
+    \foreach \j/\s in {5/rep, 12/test, 23/prev, 36/panne, 47/piece, 58/rep, 64/prev, 67/tech,
+        71/test, 82/prev, 89/piece, 94/prev} {\ifnum\i=\j\relax\xdef\etat{\s}\fi}%
+    \pgfmathsetmacro{\px}{7.6*mod(\i,10)}\pgfmathsetmacro{\py}{7.6*floor(\i/10)}%
+    \pgfmathtruncatemacro{\n}{\i+1}%
+    \path[\etat] (\px-3.2,\py-3.2) rectangle (\px+3.2,\py+3.2);
+    \node[chiffre, \etat-t] at (\px,\py) {\n};
+  }
+\end{tikzpicture}
 \end{minipage}
 \vfill
-\begin{center}
-{\small\color{gris}\addfontfeatures{LetterSpace=2}ANNÉE UNIVERSITAIRE 2026-2027}\par
-\end{center}
-\vspace*{0.9cm}
+{\small\color{gris}Université Moulay Ismaïl \quad·\quad École Nationale Supérieure d'Arts et Métiers de Meknès}\par
+\vspace{0.2em}
+{\small\color{gris}Filière Intelligence Artificielle \& Technologies des Données, Systèmes Industriels}\par
+\vspace{0.2em}
+{\small\color{gris}Année universitaire 2026-2027}\par
+\vspace*{0.2cm}
 \end{titlepage}
 
 \hypersetup{pageanchor=true}
@@ -261,11 +263,9 @@
 \liminaire{Résumé}
 \input{resume}
 
-% ================================================================ Abstract
-\liminaire{Abstract}
-\input{abstract}
-
 % ================================================================ Sommaires
+% Entrées des sommaires à l'encre ; les renvois du corps restent en violet.
+\hypersetup{linkcolor=encre}
 \clearpage\thispagestyle{liminaires}
 \tableofcontents
 
@@ -295,13 +295,14 @@
 
 % ================================================================ Corps
 \clearpage
+\hypersetup{linkcolor=primaire}
 \pagenumbering{arabic}
 \pagestyle{corps}
 
 % ---------------------------------------------------------------- Introduction générale
 \chapter*{Introduction générale}
 \addcontentsline{toc}{chapter}{Introduction générale}
-\markboth{\textcolor{accent}{Introduction générale}}{}
+\markboth{\textcolor{primaire}{Introduction générale}}{}
 
 Ce rapport présente la réalisation du projet défini par le cahier des charges : un simulateur à événements discrets d'une flotte de 100 machines, des modèles d'apprentissage profond qui anticipent les pannes, des agents d'apprentissage par renforcement qui décident des commandes et des maintenances préventives, un modèle de substitution qui accélère l'évaluation de scénarios, et une interface graphique qui restitue l'ensemble.
 
@@ -320,7 +321,36 @@ Le chapitre~\ref{sec:donnees} décrit les données Azure, les lois de durée de 
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.78\linewidth]{figures/architecture.png}
+\begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily,
+    brique/.style={rounded corners=3pt, draw=filet, line width=0.6pt, fill=white,
+      text width=4.35cm, minimum height=1.5cm, align=flush center, inner sep=4pt},
+    profond/.style={brique, draw=none, fill=lavande},
+    fleche/.style={-{Stealth[length=4.5pt,width=4pt]}, draw=primaire!55, line width=0.9pt}]
+  \newcommand{\bloc}[2]{{\small\bfseries\color{encre}#1}\\[1pt]{\scriptsize\color{gris}#2}}
+  \node[brique]  (azure) at (0,0)      {\bloc{Données Azure}{télémétrie, erreurs, pannes, maintenances}};
+  \node[brique]  (calib) at (5.25,0)   {\bloc{Calibration}{lois de durée de vie de Weibull}};
+  \node[brique]  (simu)  at (10.5,0)    {\bloc{Simulateur à événements discrets}{flotte, stock, techniciens, qualité}};
+  \node[profond] (pred)  at (0,-2.5)   {\bloc{Modèles de prédiction}{GRU, TCN, LSTM ; référence LightGBM}};
+  \node[profond] (pol)   at (5.25,-2.5){\bloc{Politiques et agents}{P0 à P5, DQN, BDQ, oracle}};
+  \node[brique]  (plan)  at (10.5,-2.5) {\bloc{Plan d'expériences}{2\,000 scénarios en hypercube latin}};
+  \node[brique]  (eval)  at (2.625,-5) {\bloc{Évaluation comparative}{Wilcoxon, TOST à $\pm$2~\%, intervalles de confiance}};
+  \node[profond] (subst) at (10.5,-5)   {\bloc{Modèle de substitution}{ensemble de réseaux, analyse de Sobol}};
+  \node[brique]  (web)   at (6.56,-7.5){\bloc{Application web}{API FastAPI, interface React}};
+  \draw[fleche] (azure) -- (calib);
+  \draw[fleche] (calib) -- (simu);
+  \draw[draw=primaire!55, line width=0.9pt] (simu.south) -- ++(0,-0.53) coordinate (bus);
+  \draw[draw=primaire!55, line width=0.9pt] (pred.north |- bus) -- (bus);
+  \draw[fleche] (pred.north |- bus) -- (pred.north);
+  \draw[fleche] (pol.north |- bus) -- (pol.north);
+  \draw[fleche] (bus) -- (plan.north);
+  \draw[draw=primaire!55, line width=0.9pt] (pred.south) -- ++(0,-0.53) coordinate (j1) -| (pol.south);
+  \draw[fleche] (eval.north |- j1) -- (eval.north);
+  \draw[fleche] (plan) -- (subst);
+  \draw[draw=primaire!55, line width=0.9pt] (eval.south) -- ++(0,-0.53) coordinate (j2) -| (subst.south);
+  \draw[fleche] (web.north |- j2) -- (web.north);
+  \node[anchor=west, font=\sffamily\scriptsize, text=gris] at (-2.2,-7.5)
+    {\tikz\fill[lavande, rounded corners=1pt] (0,0) rectangle (0.3,0.3);\enspace Briques d'apprentissage profond};
+\end{tikzpicture}
 \caption{Architecture du projet, des données Azure à l'interface graphique.}
 \label{fig:architecture}
 \end{figure}
@@ -405,8 +435,9 @@ Les quatre composants ont un paramètre de forme supérieur à 1 : leur taux de 
 \begin{axis}[rapport, width=0.86\linewidth, height=6.6cm,
   xlabel={Âge du composant (heures)}, ylabel={Fiabilité $R(t)$},
   xmin=0, xmax=12000, ymin=0, ymax=1.02,
-  xtick={0,3000,6000,9000,12000},
-  xticklabel style={/pgf/number format/use comma, /pgf/number format/fixed, /pgf/number format/precision=0},
+  xtick={0,3000,6000,9000,12000}, scaled x ticks=false,
+  xticklabel style={/pgf/number format/use comma, /pgf/number format/fixed, /pgf/number format/precision=0,
+    /pgf/number format/1000 sep={\,}},
   yticklabel style={/pgf/number format/use comma, /pgf/number format/fixed, /pgf/number format/precision=1},
   legend style={at={(1,1)}, anchor=north east, fill=white, fill opacity=0.9, text opacity=1, legend cell align=left}]
 \addplot[primaire, thick, mark=none] table[x=heures, y=comp1, col sep=comma] {data/weibull.csv};
@@ -807,7 +838,7 @@ La page d'évaluation lit le rapport produit par \texttt{scripts/evaluate\_\allo
 % ================================================================ Conclusion générale
 \chapter*{Conclusion générale}
 \addcontentsline{toc}{chapter}{Conclusion générale}
-\markboth{\textcolor{accent}{Conclusion générale}}{}
+\markboth{\textcolor{primaire}{Conclusion générale}}{}
 
 Ce travail a parcouru la chaîne complète d'un projet d'ingénierie de la donnée, de la calibration d'un simulateur sur des relevés industriels jusqu'à la restitution d'une décision de maintenance dans une interface graphique. La réponse à la question du cahier des charges est nuancée, et le gain qu'elle met en évidence est modeste et fragile : ce n'est pas la méthode d'apprentissage qui le porte, mais la connaissance de l'état des composants. Sur les trente années de l'évaluation, une politique prédictive abaisse bien le coût de 2,5~\% à disponibilité au moins égale (99,25~\% contre 99,02~\% pour P1), le critère portant sur la disponibilité et non sur le TRS, qui reste pratiquement égal pour les deux politiques (96,83~\% contre 96,86~\%) ; mais cet écart de coût, significatif après correction de Holm, reste non concluant au test d'équivalence à 5~\% (son intervalle à 90~\% chevauche la marge de 2~\%) et tend à s'inverser sur les trois seules graines de réglage, sans que ce renversement soit établi ; et une maintenance conditionnelle plus simple, qui économise davantage en moyenne (6,6~\% à disponibilité légèrement inférieure), doit une part de son avance au simulateur lui-même. L'avantage de cette politique ne se maintient toutefois pas dans toutes les situations dégradées : il ne se confirme qu'aux délais fournisseurs doublés, reste non concluant lorsque les pannes augmentent de 30~\% et s'inverse même à un seul technicien, où P3 repasse derrière P1. Ce constat invite néanmoins à investir d'abord dans l'instrumentation et la prédiction, et à n'engager l'apprentissage par renforcement qu'une fois l'espace d'actions et la fonction de récompense maîtrisés.
 
@@ -900,64 +931,64 @@ Le tableau~\ref{tab:dictionnaire} décrit les principales colonnes du jeu de don
 \hd{Colonne} & \hd{Type} & \hd{Unité} & \hd{Origine et description} \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{machines}}\\
-machine\_id & entier & --- & Azure : identifiant de la machine (1 à 100) \\
-model & catégorie & --- & Azure : code du modèle (model1 à model4) ; il distingue les quatre groupes de machines (16, 17, 35 et 32 machines, section~\ref{sec:donnees}) \\
+machine\_id & entier & sans & Azure : identifiant de la machine (1 à 100) \\
+model & catégorie & sans & Azure : code du modèle (model1 à model4) ; il distingue les quatre groupes de machines (16, 17, 35 et 32 machines, section~\ref{sec:donnees}) \\
 age\_years & réel & an & Azure : âge de la machine (0 à 20) \\
-family & catégorie & --- & Calibration : famille U (usure) ou C (calendaire) \\
-shifts & entier & --- & Hypothèse : nombre de postes de 8 h par jour \\
+family & catégorie & sans & Calibration : famille U (usure) ou C (calendaire) \\
+shifts & entier & sans & Hypothèse : nombre de postes de 8 h par jour \\
 cadence & entier & pièces/h & Hypothèse : cadence en heures de marche \\
-defect\_base & réel & --- & Hypothèse : taux de défaut de base $p_0$ \\
+defect\_base & réel & sans & Hypothèse : taux de défaut de base $p_0$ \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{components}}\\
-component & catégorie & --- & Calibration : comp1 à comp4 \\
-regime & catégorie & --- & Hypothèse : usure (R1) ou calendaire (R2) \\
+component & catégorie & sans & Calibration : comp1 à comp4 \\
+regime & catégorie & sans & Hypothèse : usure (R1) ou calendaire (R2) \\
 pm\_interval & réel & h & Hypothèse : intervalle de maintenance préventive \\
-weibull\_beta, weibull\_eta & réel & ---, h & Calibration : forme et échelle (tableau~\ref{tab:weibull}) \\
-signal & catégorie & --- & Hypothèse : signal précurseur (tension, rotation, pression, vibration) \\
+weibull\_beta, weibull\_eta & réel & sans, h & Calibration : forme et échelle (tableau~\ref{tab:weibull}) \\
+signal & catégorie & sans & Hypothèse : signal précurseur (tension, rotation, pression, vibration) \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{parts}}\\
-part\_id & entier & --- & Hypothèse : référence de pièce \\
+part\_id & entier & sans & Hypothèse : référence de pièce \\
 price & réel & UR & Hypothèse : prix unitaire \\
-lead\_mu, lead\_cv & réel & h, --- & Hypothèse : délai fournisseur (log-normale) \\
+lead\_mu, lead\_cv & réel & h, sans & Hypothèse : délai fournisseur (log-normale) \\
 s, S & entier & pièces & Hypothèse ou politique : seuils de recomplètement \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{technicians}}\\
-technicians & entier & --- & Hypothèse : effectif (2 dans le scénario nominal) \\
+technicians & entier & sans & Hypothèse : effectif (2 dans le scénario nominal) \\
 cost\_hour & réel & UR/h & Hypothèse : coût horaire d'un technicien \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{production}}\\
-machine\_id, hour & entier & --- & Simulateur : machine et heure de production \\
+machine\_id, hour & entier & sans & Simulateur : machine et heure de production \\
 produced & entier & pièces & Simulateur : pièces produites \\
 defective & entier & pièces & Simulateur : pièces défectueuses \\
 scrapped, reworked & entier & pièces & Simulateur : rebutées et retouchées \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{quality\_events}}\\
-event\_id & entier & --- & Simulateur : identifiant du défaut détecté \\
-defect\_type & catégorie & --- & Simulateur : mode de défaut \\
-suspected\_\allowbreak component & catégorie & --- & Simulateur : composant suspecté \\
-decision & catégorie & --- & Simulateur : rebut ou retouche \\
+event\_id & entier & sans & Simulateur : identifiant du défaut détecté \\
+defect\_type & catégorie & sans & Simulateur : mode de défaut \\
+suspected\_\allowbreak component & catégorie & sans & Simulateur : composant suspecté \\
+decision & catégorie & sans & Simulateur : rebut ou retouche \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{events}}\\
-timestamp & horodatage & --- & Simulateur : instant de l'événement (h) \\
-machine\_id & entier & --- & Simulateur : machine concernée \\
-event\_type & catégorie & --- & Simulateur : panne, correctif, préventif, commande, livraison \\
+timestamp & horodatage & sans & Simulateur : instant de l'événement (h) \\
+machine\_id & entier & sans & Simulateur : machine concernée \\
+event\_type & catégorie & sans & Simulateur : panne, correctif, préventif, commande, livraison \\
 duration, cost & réel & h, UR & Simulateur : durée et coût de l'événement \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{state\_intervals}}\\
-machine\_id & entier & --- & Simulateur : machine concernée \\
-state & catégorie & --- & Simulateur : état (en marche, panne, attente pièce, attente technicien, maintenance, arrêt) \\
+machine\_id & entier & sans & Simulateur : machine concernée \\
+state & catégorie & sans & Simulateur : état (en marche, panne, attente pièce, attente technicien, maintenance, arrêt) \\
 start, end & réel & h & Simulateur : début et fin du séjour, continus par machine \\
-cause & catégorie & --- & Simulateur : cause de l'entrée dans l'état \\
+cause & catégorie & sans & Simulateur : cause de l'entrée dans l'état \\
 \midrule
 \multicolumn{4}{@{}l}{\hd{ml\_features}}\\
-signal\_mean\_3h, signal\_std\_24h & réel & --- & Azure et simulateur : statistiques glissantes \\
-errors\_24h, defect\_rate\_8h & entier, réel & ---,~\% & Azure et simulateur : erreurs et taux de défauts \\
+signal\_mean\_3h, signal\_std\_24h & réel & sans & Azure et simulateur : statistiques glissantes \\
+errors\_24h, defect\_rate\_8h & entier, réel & sans,~\% & Azure et simulateur : erreurs et taux de défauts \\
 hours\_since\_pm & réel & h & Simulateur : temps écoulé depuis le dernier remplacement \\
 turns\_since\_pm & réel & $10^6$ tours & Simulateur : rotation cumulée en heures de marche \\
 time\_to\_pm & réel & h & Simulateur : distance à l'échéance de maintenance \\
-usage\_rate & réel & --- & Simulateur : taux d'utilisation de la machine \\
-stock, on\_order, eta & entier, horodatage & pièces, --- & Simulateur : contexte logistique \\
-fail\_24h, fail\_7d, time\_to\_failure, censored & entier, réel, booléen & ---, h, --- & Étiquettes de survie et indicateur de censure \\
+usage\_rate & réel & sans & Simulateur : taux d'utilisation de la machine \\
+stock, on\_order, eta & entier, horodatage & pièces, sans & Simulateur : contexte logistique \\
+fail\_24h, fail\_7d, time\_to\_failure, censored & entier, réel, booléen & sans, h, sans & Étiquettes de survie et indicateur de censure \\
 \bottomrule
 \end{tabularx}
 

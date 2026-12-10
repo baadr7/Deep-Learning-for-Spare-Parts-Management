@@ -126,8 +126,10 @@ def main() -> None:
     parser.add_argument("--method", choices=["random", "coordinate"], default="random")
     parser.add_argument("--trials", type=int, default=40, help="essais de la recherche aléatoire")
     parser.add_argument("--seeds", type=int, nargs="+", default=[101, 102, 103])
-    parser.add_argument("--starts", type=int, default=4,
-                        help="départs de la montée de coordonnée (le premier est le réglage courant)")
+    parser.add_argument(
+        "--starts", type=int, default=4,
+        help="départs de la montée de coordonnée (le premier est le réglage courant)",
+    )
     parser.add_argument("--rounds", type=int, default=8,
                         help="balayages au plus par départ")
     parser.add_argument("--rng-seed", type=int, default=0)

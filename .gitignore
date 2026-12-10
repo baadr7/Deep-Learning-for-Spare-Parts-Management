@@ -43,6 +43,7 @@ web/playwright-report/
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+*.xdv
 
 # Divers
 .DS_Store

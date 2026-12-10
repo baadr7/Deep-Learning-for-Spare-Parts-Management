@@ -9,9 +9,9 @@ abstract: >-
   indicateurs, et d'une application web FastAPI et React pour l'exploration des
   scénarios.
 authors:
-  - family-names: Bilal
-    given-names: MA
-  - family-names: Elmadani
+  - family-names: Ma
+    given-names: Bilal
+  - family-names: El Madani
     given-names: Adam
 year: 2026
 type: software

@@ -104,9 +104,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # TeX Live complet, avec XeLaTeX, latexmk et les polices libres de repli. Le rapport emploie
-      # les polices du poste de référence lorsqu'elles existent et bascule sinon vers Pagella et
-      # Heros (voir l'en-tête de rapport.tex) : la compilation aboutit sur un poste Windows comme
-      # sur ce conteneur Linux.
+      # les polices du poste de référence lorsqu'elles existent et bascule sinon vers TeX Gyre
+      # Heros et Pagella Math (voir l'en-tête de rapport.tex) : la compilation aboutit sur un poste
+      # Windows comme sur ce conteneur Linux.
       - name: Compiler le rapport en PDF
         uses: docker://texlive/texlive:latest
         with:

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Pilotage conjoint de la maintenance et du stock de pièces de rechange d'une flotte de machines"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-authors = [{ name = "MA Bilal" }, { name = "Adam Elmadani" }]
+authors = [{ name = "Bilal Ma" }, { name = "Adam El Madani" }]
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.2",
