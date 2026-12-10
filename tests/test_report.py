@@ -79,10 +79,10 @@ def test_every_file_referenced_by_the_report_exists():
 
 def test_cover_uses_the_ensam_logo_and_documents_leak_free_scaling():
     cover = (RAPPORT / "rapport.tex").read_text(encoding="utf-8")
-    assert r"\includegraphics[width=6.8cm,height=1.52cm]{figures/ensam-logo.png}" in cover
+    assert r"\includegraphics[width=7.5cm]{figures/logo-umi-ensam.png}" in cover
     assert "sur la seule période d'apprentissage" in cover
     assert "évite une fuite" in cover
-    assert (RAPPORT / "figures" / "ensam-logo.png").is_file()
+    assert (RAPPORT / "figures" / "logo-umi-ensam.png").is_file()
 
 
 def test_every_generated_table_is_included_in_the_report():

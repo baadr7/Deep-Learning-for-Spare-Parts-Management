@@ -81,6 +81,7 @@
 \usepackage{pgfplotstable}
 \usepgfplotslibrary{fillbetween}
 \pgfplotsset{compat=1.18}
+\usepackage{eso-pic}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=primaire,citecolor=primaire,urlcolor=primaire,
   pdftitle={Rapport de projet, Deep Learning pour la gestion des pièces de rechange},
@@ -97,27 +98,31 @@
    \fcolorbox{filet}{white}{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}}}
 
 % ---------------------------------------------------------------- Titres
+% Trait jaune sous les titres de chapitre et de liminaire.
+\newcommand{\filetjaune}{\par\nointerlineskip\vspace{0.55em}{\parskip=0pt\color{soleil}\rule{2.6cm}{3pt}\par}}
 \titleformat{\chapter}[block]
-  {\sffamily\bfseries\color{encre}\fontsize{24}{29}\selectfont\raggedright}
-  {\textcolor{primaire}{\thechapter}}{0.55em}{}
-\titlespacing*{\chapter}{0pt}{0.6em}{1.9em}
+  {\sffamily\bfseries\color{prune}\fontsize{24}{29}\selectfont\raggedright}
+  {\textcolor{primaire}{\thechapter}}{0.55em}{}[\filetjaune]
+\titlespacing*{\chapter}{0pt}{-1.6em}{1.7em}
 \titleformat{name=\chapter,numberless}[block]
-  {\sffamily\bfseries\color{encre}\fontsize{24}{29}\selectfont\raggedright}
-  {}{0pt}{}
-\titlespacing*{name=\chapter,numberless}{0pt}{0.6em}{1.7em}
+  {\sffamily\bfseries\color{prune}\fontsize{24}{29}\selectfont\raggedright}
+  {}{0pt}{}[\filetjaune]
+\titlespacing*{name=\chapter,numberless}{0pt}{-1.6em}{1.0em}
 
-\titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{encre}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{prune}}
   {\textcolor{primaire}{\thesection}}{0.7em}{}
 \titlespacing*{\section}{0pt}{1.7em}{0.7em}
 \titleformat{\subsection}{\sffamily\bfseries\fontsize{12.5}{15}\selectfont\color{encre}}
   {\textcolor{primaire}{\thesubsection}}{0.7em}{}
 \titlespacing*{\subsection}{0pt}{1.3em}{0.4em}
-\newcommand{\intertitre}[1]{\par\vspace{0.3em}{\sffamily\bfseries\color{encre}#1}\par\vspace{-0.2em}}
+\newcommand{\intertitre}[1]{\par\vspace{0.3em}{\sffamily\bfseries\color{prune}#1}\par\vspace{-0.2em}}
+% Étiquette d'objectif (O1 à O6) dans la liste de l'introduction.
+\newcommand{\objectif}[1]{{\sffamily\bfseries\color{primaire}#1}}
 
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{2}
-\titlecontents{chapter}[1.8em]{\addvspace{9pt}\sffamily\bfseries\color{encre}}
-  {\contentslabel{1.8em}}{}{\titlerule*[0.7pc]{.}\contentspage}[\addvspace{2pt}]
+\titlecontents{chapter}[1.8em]{\addvspace{9pt}\sffamily\bfseries\color{prune}}
+  {\contentslabel{1.8em}}{}{\titlerule*[0.7pc]{.}\textcolor{primaire}{\contentspage}}[\addvspace{2pt}]
 \titlecontents{section}[4.0em]{\addvspace{1pt}\small}
   {\contentslabel{2.2em}}{}{\titlerule*[0.7pc]{.}\contentspage}
 
@@ -134,17 +139,20 @@
 \makeatother
 
 % ---------------------------------------------------------------- En-têtes et pieds
+% Numéro de page dans une pastille violette.
+\newcommand{\pastille}{{\setlength{\fboxsep}{2.4pt}\colorbox{primaire}{\makebox[1.6em]{\sffamily\footnotesize\bfseries\color{white}\thepage}}}}
 \fancypagestyle{liminaires}{%
-  \fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\color{gris}\thepage}%
+  \fancyhf{}\fancyfoot[C]{\pastille}%
   \renewcommand{\headrulewidth}{0pt}}
 \fancypagestyle{corps}{%
   \fancyhf{}%
   \fancyhead[L]{\sffamily\footnotesize\color{gris}\leftmark}%
   \fancyfoot[L]{\sffamily\footnotesize\color{gris}Deep Learning pour la gestion des pièces de rechange \quad·\quad ENSAM Meknès}%
-  \fancyfoot[R]{\sffamily\footnotesize\color{gris}\thepage}%
-  \renewcommand{\headrulewidth}{0pt}}
+  \fancyfoot[R]{\pastille}%
+  \renewcommand{\headrulewidth}{0.5pt}%
+  \renewcommand{\headrule}{{\color{lavande}\hrule height\headrulewidth width\headwidth}\vskip-\headrulewidth}}
 \fancypagestyle{plain}{%
-  \fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\color{gris}\thepage}%
+  \fancyhf{}\fancyfoot[C]{\pastille}%
   \renewcommand{\headrulewidth}{0pt}}
 \renewcommand{\chaptermark}[1]{\markboth{\textcolor{primaire}{\thechapter}\quad #1}{}}
 
@@ -155,7 +163,7 @@
 \newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
 \newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \newcolumntype{R}{>{\RaggedLeft\arraybackslash}X}
-\newcommand{\hd}[1]{\leavevmode{\sffamily\bfseries\color{gris}#1}}
+\newcommand{\hd}[1]{\leavevmode{\sffamily\bfseries\color{primaire}#1}}
 % Lignes de tableau générées par scripts/export_report_data.py. La primitive \@@input, à la
 % différence de \input, ne laisse rien derrière elle qui ouvrirait une cellule avant \bottomrule.
 \makeatletter
@@ -164,7 +172,7 @@
 \setlength{\heavyrulewidth}{0.9pt}
 \setlength{\lightrulewidth}{0.4pt}
 \captionsetup{font=small,labelfont={sf,bf,color=primaire},labelsep=period,
-  justification=raggedright,singlelinecheck=false,skip=6pt}
+  justification=centering,singlelinecheck=true,skip=6pt}
 \captionsetup[table]{position=top}
 \addto\captionsfrench{%
   \renewcommand{\tablename}{Tableau}%
@@ -189,64 +197,50 @@
 % Page de titre d'un liminaire (dédicace, remerciements, résumé, abréviations).
 \newcommand{\liminaire}[1]{%
   \clearpage\thispagestyle{liminaires}%
-  {\sffamily\bfseries\fontsize{24}{29}\selectfont\color{encre}#1}\par\vspace{1.7em}}
+  {\sffamily\bfseries\fontsize{24}{29}\selectfont\color{prune}#1}\filetjaune\par\vspace{1.5em}}
 
 \begin{document}
 
 % ================================================================ Page de garde
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-% Page de garde au modèle de la couverture de la présentation : logo, titre, auteurs et la grille
-% des cent machines, colorées selon leur état comme dans l'interface graphique.
-\sffamily\raggedright
-\vspace*{-0.4cm}
-% Même rapport largeur sur hauteur que sur la couverture de la présentation (3,35 x 0,75 in).
-\includegraphics[width=6.8cm,height=1.52cm]{figures/ensam-logo.png}\par
-\vspace{2.1cm}
-{\fontsize{13}{16}\selectfont\color{gris}Rapport de projet}\par
-\vspace{0.35cm}
-{\bfseries\fontsize{30}{36}\selectfont\color{encre}Deep Learning pour la gestion\\des pièces de rechange}\par
-\vspace{0.45cm}
-\parbox{13.5cm}{\raggedright\fontsize{13}{17}\selectfont\color{gris}Pilotage conjoint de la maintenance et du stock de pièces de rechange d'une flotte de 100~machines industrielles, du simulateur aux agents d'apprentissage}\par
-\vspace{1.5cm}
-\noindent
-\begin{minipage}[b]{0.42\linewidth}
-  {\small\color{gris}Réalisé par}\par\vspace{0.25em}
-  {\bfseries\large\color{encre}Bilal Ma\par Adam El Madani\par}
-  \vspace{1.3em}
-  {\small\color{gris}Encadré par}\par\vspace{0.25em}
-  {\color{encre}Pr. Aziza Belmaati\par Pr. Oumaima Bounou\par Pr. Chaymae Taraa\par}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.52\linewidth}\raggedleft
-\begin{tikzpicture}[x=1mm,y=-1mm,
-    chiffre/.style={font=\ttfamily\fontsize{5.5}{6}\selectfont, inner sep=0pt},
-    ok/.style={fill=lavande},              ok-t/.style={text=prune},
-    test/.style={fill=lavande!55!white},   test-t/.style={text=prune},
-    prev/.style={fill=primaire!62},        prev-t/.style={text=white},
-    rep/.style={fill=prune},               rep-t/.style={text=white},
-    piece/.style={fill=soleil},            piece-t/.style={text=soleilfonce},
-    tech/.style={fill=soleilclair, draw=accent, line width=0.5pt}, tech-t/.style={text=soleilfonce},
-    panne/.style={fill=panne},             panne-t/.style={text=white}]
-  \foreach \i in {0,...,99} {
-    \gdef\etat{ok}%
-    \foreach \j/\s in {5/rep, 12/test, 23/prev, 36/panne, 47/piece, 58/rep, 64/prev, 67/tech,
-        71/test, 82/prev, 89/piece, 94/prev} {\ifnum\i=\j\relax\xdef\etat{\s}\fi}%
-    \pgfmathsetmacro{\px}{7.6*mod(\i,10)}\pgfmathsetmacro{\py}{7.6*floor(\i/10)}%
-    \pgfmathtruncatemacro{\n}{\i+1}%
-    \path[\etat] (\px-3.2,\py-3.2) rectangle (\px+3.2,\py+3.2);
-    \node[chiffre, \etat-t] at (\px,\py) {\n};
-  }
-\end{tikzpicture}
-\end{minipage}
+% Page de garde classique : logo des établissements, titre centré entre deux filets, puis
+% filière, auteurs, encadrantes et année universitaire.
+\sffamily\centering
+\vspace*{-0.6cm}
+\includegraphics[width=7.5cm]{figures/logo-umi-ensam.png}\par
+
+\vspace{2.2cm}
+{\bfseries\fontsize{19}{23}\selectfont\color{encre}Rapport de Projet d'Expertise}\par
+\vspace{0.9cm}
+{\color{filet}\rule{\linewidth}{0.7pt}}\par
+\vspace{1.1cm}
+{\bfseries\fontsize{27}{35}\selectfont\color{prune}Deep Learning pour la gestion\\ des pièces de rechange}\par
+\vspace{0.7cm}
+{\itshape\fontsize{12.5}{17}\selectfont\color{gris}Pilotage conjoint de la maintenance et du stock de pièces\\ d'une flotte de 100~machines industrielles,\\ du simulateur aux agents d'apprentissage}\par
+\vspace{1.0cm}
+{\color{filet}\rule{\linewidth}{0.7pt}}\par
+\vspace{1.0cm}
+{\color{encre}Filière~: Intelligence Artificielle et Technologies des Données,\\ Systèmes Industriels (IATD-SI)}\par
+\vspace{1.2cm}
+{\color{encre}{\bfseries\color{primaire}Réalisé par~:} Bilal Ma \quad\textcolor{accent}{\textbullet}\quad Adam El Madani}\par
+\vspace{1.0cm}
+{\bfseries\color{primaire}Encadré par~:}\par
+\vspace{0.3em}
+{\color{encre}Pr. Aziza Belmaati \quad\textcolor{accent}{\textbullet}\quad Pr. Oumaima Bounou \quad\textcolor{accent}{\textbullet}\quad Pr. Chaymae Taraa}\par
+\vspace{0.2em}
+{\small\color{gris}École Nationale Supérieure d'Arts et Métiers de Meknès}\par
+\vspace{0.6cm}
+{\color{encre}Année universitaire~: 2026-2027}\par
 \vfill
-{\small\color{gris}Université Moulay Ismaïl \quad·\quad École Nationale Supérieure d'Arts et Métiers de Meknès}\par
-\vspace{0.2em}
-{\small\color{gris}Filière Intelligence Artificielle \& Technologies des Données, Systèmes Industriels}\par
-\vspace{0.2em}
-{\small\color{gris}Année universitaire 2026-2027}\par
-\vspace*{0.2cm}
 \end{titlepage}
 
+% Bandeau violet en tête de chaque page, prolongé d'un trait jaune ; la page de garde en est
+% exempte, le crochet n'étant posé qu'après elle.
+\AddToShipoutPictureBG{%
+  \AtPageUpperLeft{%
+    \color{prune}\rule[-0.32cm]{\paperwidth}{0.32cm}%
+    \hspace*{-\paperwidth}\color{soleil}\rule[-0.32cm]{3.2cm}{0.32cm}}}
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
 \pagestyle{liminaires}
@@ -311,8 +305,20 @@ La question posée par le cahier des charges reste le fil conducteur : une polit
 Le code, les configurations et les résultats bruts sont regroupés dans le dépôt du projet ; l'annexe~\ref{sec:reproduire} donne les commandes qui reproduisent chaque résultat. La figure~\ref{fig:architecture}, en tête du chapitre~\ref{sec:donnees}, en donne une vue d'ensemble, des données Azure à l'interface graphique.
 
 \intertitre{Objectifs du projet}
-Six objectifs, repris du cahier des charges, structurent le projet et servent de grille de lecture au rapport. \textbf{O1} : préparer et enrichir le jeu de données Azure (durées des étapes, familles de machines, défauts, coûts, stock) et en fournir le dictionnaire, sans fuite d'information temporelle. \textbf{O2} : reproduire à 10~\% près les taux de panne d'Azure par un simulateur à événements discrets qui couple flux machine, flux stock et techniciens. \textbf{O3} : prédire les pannes et les besoins en pièces avec un rappel et un F1 supérieurs à ceux de LightGBM ; le rappel n'étant pas publié ici, le verdict de cet objectif est lu sur le F1. \textbf{O4} : apprendre par renforcement une politique de commande et de maintenance dont le coût total est inférieur à celui de la meilleure politique à seuils fixes, à disponibilité au moins égale. \textbf{O5} : accélérer l'évaluation de scénarios par un modèle de substitution atteignant un $R^2$ supérieur à 0,9 sur des scénarios non vus. \textbf{O6} : restituer les résultats dans une application web. Le chapitre~\ref{sec:bilan} récapitule l'atteinte de chacun.
+Six objectifs, repris du cahier des charges, structurent le projet et servent de grille de lecture au rapport.
+\begin{itemize}[leftmargin=2.6em,labelwidth=2em,labelsep=0.6em,align=left,itemsep=0pt,parsep=0pt,topsep=0.15em]
+\item[\objectif{O1}] Préparer et enrichir le jeu de données Azure (durées des étapes, familles de machines, défauts, coûts, stock) et en fournir le dictionnaire, sans fuite d'information temporelle.
+\item[\objectif{O2}] Reproduire à 10~\% près les taux de panne d'Azure par un simulateur à événements discrets qui couple flux machine, flux stock et techniciens.
+\item[\objectif{O3}] Prédire les pannes et les besoins en pièces avec un rappel et un F1 supérieurs à ceux de LightGBM ; le rappel n'étant pas publié ici, le verdict de cet objectif est lu sur le F1.
+\item[\objectif{O4}] Apprendre par renforcement une politique de commande et de maintenance dont le coût total est inférieur à celui de la meilleure politique à seuils fixes, à disponibilité au moins égale.
+\item[\objectif{O5}] Accélérer l'évaluation de scénarios par un modèle de substitution atteignant un $R^2$ supérieur à 0,9 sur des scénarios non vus.
+\item[\objectif{O6}] Restituer les résultats dans une application web.
+\end{itemize}
+Le chapitre~\ref{sec:bilan} récapitule l'atteinte de chacun.
 
+% La liste des objectifs allonge l'introduction de quelques lignes : la page est étendue pour
+% que la fin du texte ne parte pas seule sur une page presque vide.
+\enlargethispage{\baselineskip}
 \intertitre{Organisation du rapport}
 Le chapitre~\ref{sec:donnees} décrit les données Azure, les lois de durée de vie qui en sont tirées et le simulateur qui les met en œuvre ; le chapitre~\ref{sec:prediction} présente les modèles qui anticipent les pannes ; le chapitre~\ref{sec:agents} les politiques de référence et les agents d'apprentissage par renforcement ; le chapitre~\ref{sec:evaluation} l'évaluation comparative des neuf politiques, leur robustesse, le modèle de substitution, l'analyse de sensibilité et l'interface graphique qui en restitue les résultats ; le chapitre~\ref{sec:bilan} le bilan, les limites et les perspectives. Chaque résultat chiffré renvoie à la figure ou au tableau qui l'établit, et l'annexe~\ref{sec:reproduire} indique la commande qui le régénère.
 
