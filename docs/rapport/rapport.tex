@@ -81,7 +81,6 @@
 \usepackage{pgfplotstable}
 \usepgfplotslibrary{fillbetween}
 \pgfplotsset{compat=1.18}
-\usepackage{eso-pic}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=primaire,citecolor=primaire,urlcolor=primaire,
   pdftitle={Rapport de projet, Deep Learning pour la gestion des pièces de rechange},
@@ -98,15 +97,13 @@
    \fcolorbox{filet}{white}{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}}}
 
 % ---------------------------------------------------------------- Titres
-% Trait jaune sous les titres de chapitre et de liminaire.
-\newcommand{\filetjaune}{\par\nointerlineskip\vspace{0.55em}{\parskip=0pt\color{soleil}\rule{2.6cm}{3pt}\par}}
 \titleformat{\chapter}[block]
   {\sffamily\bfseries\color{prune}\fontsize{24}{29}\selectfont\raggedright}
-  {\textcolor{primaire}{\thechapter}}{0.55em}{}[\filetjaune]
+  {\textcolor{primaire}{\thechapter}}{0.55em}{}
 \titlespacing*{\chapter}{0pt}{-1.6em}{1.7em}
 \titleformat{name=\chapter,numberless}[block]
   {\sffamily\bfseries\color{prune}\fontsize{24}{29}\selectfont\raggedright}
-  {}{0pt}{}[\filetjaune]
+  {}{0pt}{}
 \titlespacing*{name=\chapter,numberless}{0pt}{-1.6em}{1.0em}
 
 \titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{prune}}
@@ -197,7 +194,7 @@
 % Page de titre d'un liminaire (dédicace, remerciements, résumé, abréviations).
 \newcommand{\liminaire}[1]{%
   \clearpage\thispagestyle{liminaires}%
-  {\sffamily\bfseries\fontsize{24}{29}\selectfont\color{prune}#1}\filetjaune\par\vspace{1.5em}}
+  {\sffamily\bfseries\fontsize{24}{29}\selectfont\color{prune}#1}\par\vspace{1.5em}}
 
 \begin{document}
 
@@ -208,7 +205,7 @@
 % filière, auteurs, encadrantes et année universitaire.
 \sffamily\centering
 \vspace*{-0.6cm}
-\includegraphics[width=7.5cm]{figures/logo-umi-ensam.png}\par
+\includegraphics[width=7.5cm]{figures/logo-umi-ensam-hd.png}\par
 
 \vspace{2.2cm}
 {\bfseries\fontsize{19}{23}\selectfont\color{encre}Rapport de Projet d'Expertise}\par
@@ -235,12 +232,6 @@
 \vfill
 \end{titlepage}
 
-% Bandeau violet en tête de chaque page, prolongé d'un trait jaune ; la page de garde en est
-% exempte, le crochet n'étant posé qu'après elle.
-\AddToShipoutPictureBG{%
-  \AtPageUpperLeft{%
-    \color{prune}\rule[-0.32cm]{\paperwidth}{0.32cm}%
-    \hspace*{-\paperwidth}\color{soleil}\rule[-0.32cm]{3.2cm}{0.32cm}}}
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
 \pagestyle{liminaires}
